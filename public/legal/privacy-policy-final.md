@@ -1,8 +1,8 @@
 # Privacy Policy — Squirrel Brain
 
 Effective Date: October 4, 2026
-Last Updated: November 24, 2026
-Version: 3.3
+Last Updated: November 30, 2026
+Version: 3.4
 
 ---
 
@@ -129,15 +129,16 @@ We use Apple's Sign In with Apple for authentication. Apple provides us with a u
 
 When you sign in, sign out, or ask to delete your account, our server records a short entry in a sign-in log. Each entry contains only your account's user ID, your device identifier, which of those three events happened, and your app's build number — never your email, your name, or any note, photo, or recording content. We use this log to keep your account secure and to diagnose sign-in problems. Entries are automatically deleted after 30 days, whether or not your account is still active.
 
-### 3.9 Analytics Data (Planned — Not Yet Active)
+### 3.9 Analytics Data
 
-We plan to integrate PostHog to collect anonymized usage data (feature usage, screen visits, button taps, crash events). When activated:
+The app sends anonymous usage events to PostHog (see Section 5.8) so we can see which features are used and where the app breaks. Each event carries:
 
-- Analytics data will not include note content, voice recording content, image content, or GPS coordinates
-- Data will be aggregated and analyzed to improve app features and reliability
-- You will be able to opt out of analytics collection
+- the event name (for example, that a note was saved, an alarm rang, or a call was answered) and simple counts, timings and option names;
+- a random ID created by the analytics software on your device. It is not your account ID, Apple ID, email or name, and it is never linked to them;
+- the app version, device model, operating system, language and time zone;
+- for an app crash, the type of error and where in the app's code it happened (file, function and line). The error message itself is not sent.
 
-This policy will be updated with specific PostHog data practices before activation. When PostHog is activated in the app, this policy will be updated in advance with the specific data processing region, retention period, and IP address handling for that integration, and Section 5 will name PostHog as a subprocessor with the same disclosures we give every other processor in this policy.
+Analytics events never include your notes, voice recordings or transcripts, photos or the text read from them, calendar events, AI questions or answers, your name, email address, phone number, or location. The app removes these before anything is sent. Session recording, tap tracking, heatmaps and surveys are turned off.
 
 ### 3.10 Technical and Device Data
 
@@ -165,7 +166,7 @@ Before PostHog is configured to set cookies or device identifiers for visitors i
 
 ### 3.12 How This Policy Matches Our App Store Privacy Label
 
-Our App Store privacy label lists the data types below. All of them are linked to your account, none are used to track you across other companies' apps or websites, and none are sold. Unless the table says otherwise, each is used only for App Functionality.
+Our App Store privacy label lists the data types below. All of them except Product Interaction are linked to your account (Product Interaction, and the crash types sent to PostHog, are anonymous and not linked to you), none are used to track you across other companies' apps or websites, and none are sold. Unless the table says otherwise, each is used only for App Functionality.
 
 | App Store data type | What it is in Squirrel Brain | Used for | Where it is explained |
 |---|---|---|---|
@@ -180,8 +181,9 @@ Our App Store privacy label lists the data types below. All of them are linked t
 | User ID | Your account ID and the anonymous Apple user identifier | App Functionality | Sections 3.8, 3.8a |
 | Device ID | Your device identifier and push token | App Functionality | Sections 3.6, 3.8a |
 | Purchase History | Your subscription and purchase status from the App Store, through RevenueCat | App Functionality | Section 5.10 |
+| Product Interaction | Anonymous usage events sent to PostHog (which features are used, counts and timings) | Analytics | Sections 3.9, 5.8 |
 | Other Usage Data | Your settings and the records the app needs to work, such as the sign-in log | App Functionality | Sections 3.8a, 3.10 |
-| Crash Data | Crash reports sent to Sentry | App Functionality | Sections 3.10, 5.9 |
+| Crash Data | Crash reports sent to Sentry, and anonymous crash types and code locations sent to PostHog | App Functionality | Sections 3.9, 3.10, 5.8, 5.9 |
 | Performance Data | Performance traces sent to Sentry (how long screens and actions take) | App Functionality; Analytics (finding slow parts of the app) | Sections 3.10, 5.9 |
 | Other Diagnostic Data | Error logs, app version, device model and iOS version | App Functionality | Sections 3.10, 5.9 |
 
@@ -199,7 +201,7 @@ Our App Store privacy label lists the data types below. All of them are linked t
 | Calendar event creation | Calendar access, extracted dates | Performance of contract + Consent (Art. 6(1)(a)/(b)) |
 | App quality improvement | Aggregated/anonymized patterns, crash logs | Legitimate interests (Art. 6(1)(f)) |
 | Pre-launch waitlist communications | Email (waitlist) | Consent (Art. 6(1)(a)) |
-| Analytics (when activated) | Anonymized usage events | Legitimate interests / Consent (Art. 6(1)(a)/(f)) |
+| Analytics | Anonymous usage events | Legitimate interests / Consent (Art. 6(1)(a)/(f)) |
 | Legal compliance and fraud prevention | As required | Legal obligation (Art. 6(1)(c)) |
 
 We do not use your personal information for any purpose incompatible with the purposes listed above. If we wish to use your data for a new purpose, we will update this policy and, where required, seek your consent.
@@ -271,13 +273,15 @@ Apple Privacy Policy: https://www.apple.com/legal/privacy/
 
 Note: Apple's Sign In with Apple and APNs operate under Apple's Developer Program agreements and Privacy Policy. Apple is a data controller for its own processing of your Apple ID and APNs delivery.
 
-### 5.8 PostHog (Planned — Not Yet Active)
+### 5.8 PostHog (Analytics)
 
-What we share (when activated): Anonymized usage events — feature interactions, screen views, button taps. No note content, voice recordings, photos, GPS coordinates, or email content.
-Why: Product analytics to understand how features are used and improve the app.
+What we share: Anonymous usage events from the app, as described in Section 3.9: event names, counts, timings and option names; a random ID created on your device (not linked to your account, name or email); the app version, device model, operating system, language and time zone; and, for crashes, the error type and code location only. No note content, voice recordings or transcripts, photos, calendar events, AI conversations, names, email addresses, phone numbers or GPS coordinates.
+Why: Product analytics to understand how features are used, find crashes and improve the app.
+Where: PostHog US Cloud (United States).
+IP addresses: PostHog receives the IP address of each request, as any internet service does. The app tells PostHog not to look up a location from it, and we do not use it to identify you.
+Retention: up to 12 months.
+PostHog is also active on our website (see Section 3.11).
 PostHog Privacy Policy: https://posthog.com/privacy
-
-Before activating PostHog in the app (it is already active on the website, see Section 3.11), we will confirm and disclose here the data processing region (EU or US Cloud), whether IP addresses are collected and how they are masked, the applicable GDPR legal basis, and the specific retention period for analytics events.
 
 ### 5.9 Sentry (Crash and Performance Reports)
 
@@ -363,7 +367,7 @@ We retain personal information only as long as necessary for the purposes descri
 | Email address | Until account deletion; waitlist emails until you unsubscribe or list is dissolved | Deleted/anonymized within 30 days of account deletion |
 | Calendar data | Not stored independently; transient cache cleared on logout | N/A |
 | Account identifiers (Apple user ID) | Until account deletion | Deleted within 30 days; may be retained longer if required by applicable law |
-| Analytics data (when activated) | 12 months | Anonymized on account deletion; not linked to personal data |
+| Analytics data | Up to 12 months | Not linked to your account, name or email, so it cannot be matched to an account deletion |
 | Crash logs | 90 days from generation | N/A |
 | Sign-in log (user ID, device ID, event type, app build) | 30 days from the event | Entries older than 30 days are removed automatically, whether or not the account is still active |
 | AI provider processing logs | Subject to OpenAI/Anthropic/Google/xAI API terms — see Section 5 | Per each provider's API terms |
@@ -445,9 +449,9 @@ Revoke location, microphone, camera, photo library, calendar, or notification pe
 
 We do not sell or share your personal information. This right is therefore automatically honored. If you wish to confirm or document this, contact us.
 
-### 10.10 Opt Out of Analytics (When Activated)
+### 10.10 Analytics Choices
 
-When PostHog analytics are activated in the app, we will add a toggle under Settings > Privacy & AI to opt out.
+App analytics are anonymous: the random analytics ID is not linked to your account, name or email, so we cannot look up one person's events. Deleting the app removes that ID from your device; a reinstall starts a new one. The app does not have an analytics switch yet. If you object to app analytics, contact us.
 
 ---
 
@@ -468,7 +472,7 @@ For EEA, UK, and Swiss users: Data transfers to the United States must be made u
 | Sentry | Relying on Sentry's published terms today; Standard Contractual Clauses through its Data Processing Addendum |
 | RevenueCat | Relying on RevenueCat's published terms today; Standard Contractual Clauses through its Data Processing Addendum |
 | Expo | Relying on Expo's published terms today; Standard Contractual Clauses through its Data Processing Addendum |
-| PostHog | To be confirmed before activation; PostHog offers an EU-hosted Cloud option we will evaluate for EEA/UK/Swiss users |
+| PostHog | Relying on PostHog's published terms today; Standard Contractual Clauses through its Data Processing Addendum |
 
 We are executing GDPR Article 28 Data Processing Agreements with each processor named in Section 5 that may handle EU personal data, relying on Standard Contractual Clauses or an applicable adequacy/Data Privacy Framework certification as the transfer mechanism, and we have performed a preliminary Transfer Impact Assessment for our US-based processors.
 
@@ -503,7 +507,7 @@ We are in the process of designating an EU Representative under GDPR Article 27 
 | Calendar event creation | Consent / Performance of contract | Art. 6(1)(a)/(b) |
 | Daily Brief emails | Consent | Art. 6(1)(a) |
 | Push notifications and alarms you configure | Performance of contract | Art. 6(1)(b) |
-| Analytics (when activated) | Legitimate interests / Consent | Art. 6(1)(a)/(f) |
+| Analytics | Legitimate interests / Consent | Art. 6(1)(a)/(f) |
 | Security and fraud prevention | Legitimate interests | Art. 6(1)(f) |
 | Legal compliance | Legal obligation | Art. 6(1)(c) |
 
@@ -683,7 +687,7 @@ We respond to all privacy inquiries within 30 days.
 | Supabase | Cloud database / storage | All user data | In progress | supabase.com/privacy |
 | Resend | Email delivery | Email address, email content | In progress | resend.com/legal/privacy-policy |
 | Apple | Auth, push notifications | Apple user ID, notification payloads | N/A (Apple Developer Agreement) | apple.com/legal/privacy |
-| PostHog | Analytics (planned) | Anonymized usage events | Before activation | posthog.com/privacy |
+| PostHog | Analytics | Anonymous usage events and crash types | Relying on published terms | posthog.com/privacy |
 | Sentry | Crash and performance reports | Crash logs, device and OS info, random app ID | Relying on published terms | sentry.io/privacy |
 | RevenueCat | Subscription status | Random app user ID, purchase and subscription status | Relying on published terms | revenuecat.com/privacy |
 | Open-Meteo | Weather and air quality | Location coordinates or a place name; device IP address | Relying on published terms | open-meteo.com/en/terms |

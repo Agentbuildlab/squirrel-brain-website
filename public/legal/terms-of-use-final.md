@@ -1,7 +1,7 @@
 Terms of Use
 
 Squirrel Brain
-Last Updated: November 19, 2026
+Last Updated: November 30, 2026
 Effective Date: October 4, 2026
 
 ---
@@ -160,7 +160,7 @@ You are also subject to:
 | App Store billing | Apple Inc. | Subscription management |
 | Crash reporting | Functional Software, Inc. (Sentry) | Crash and performance reports |
 | Subscription status | RevenueCat, Inc. | Purchase and subscription status |
-| Website analytics (squirrelbrainapp.com only; not used in the app) | PostHog, Inc. | Website usage analytics |
+| Analytics (the app and squirrelbrainapp.com) | PostHog, Inc. | Anonymous usage analytics |
 
 ### 5.4 AI Training Data
 
