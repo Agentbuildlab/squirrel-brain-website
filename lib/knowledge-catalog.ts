@@ -164,6 +164,7 @@ export const sources = [
   { name: "Squirrel Brain MCP developer docs", url: `${ORIGIN}/mcp-docs` },
   { name: "Squirrel Brain vs reminder-call apps (published facts)", url: `${ORIGIN}/squirrel-brain-vs-reminder-call-apps` },
   { name: "Model Context Protocol", url: "https://modelcontextprotocol.io/" },
+  { name: "iPhone reminders you can't miss: 12 questions answered", url: `${ORIGIN}/iphone-reminders-you-cant-miss` },
 ];
 
 export function catalogGraph() {

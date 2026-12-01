@@ -4,7 +4,7 @@ import { landingSlugs } from "@/lib/landing-pages";
 const BASE = "https://squirrelbrainapp.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes: { path: string; priority: number }[] = [
+  const routes: { path: string; priority: number; lastModified?: string }[] = [
     { path: "", priority: 1.0 },
     { path: "/mcp", priority: 0.9 },
     { path: "/skills", priority: 0.85 },
@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/give-ai-assistant-calendar-access-api-key", priority: 0.75 },
     { path: "/ai-agent-schedule-reminders-iphone", priority: 0.75 },
     { path: "/knowledge", priority: 0.9 },
+    { path: "/iphone-reminders-you-cant-miss", priority: 0.75, lastModified: "2026-12-01" },
     { path: "/squirrel-brain-vs-reminder-call-apps", priority: 0.75 },
     { path: "/demos", priority: 0.7 },
     { path: "/pricing", priority: 0.7 },
@@ -33,7 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date("2026-11-26");
   return routes.map((r) => ({
     url: `${BASE}${r.path}`,
-    lastModified,
+    lastModified: r.lastModified ? new Date(r.lastModified) : lastModified,
     changeFrequency: "weekly",
     priority: r.priority,
   }));

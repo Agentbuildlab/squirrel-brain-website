@@ -45,6 +45,7 @@ Coming soon to iPhone. Free to use at launch. Join the launch list on the homepa
 - [A daily Bible verse by phone call](https://squirrelbrainapp.com/daily-bible-verse-call): a morning call that reads you a verse and a word of encouragement
 - [Outlook screenshot reminder](https://squirrelbrainapp.com/outlook-screenshot-reminder): screenshot a locked-down Outlook event → a reminder
 - [Can ChatGPT set a reminder on my iPhone?](https://squirrelbrainapp.com/can-chatgpt-set-iphone-reminder): honest explainer + how the MCP bridge works
+- [iPhone reminders you can't miss: 12 questions answered](https://squirrelbrainapp.com/iphone-reminders-you-cant-miss): short, sourced answers (last updated December 1, 2026)
 - [Let an AI agent set reminders on your phone](https://squirrelbrainapp.com/ai-agent-reminder-app): give your agent a real action layer via MCP
 
 ## For AI agents

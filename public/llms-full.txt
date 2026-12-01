@@ -354,3 +354,56 @@ Create a personal Squirrel Brain key at signup, then add the server to an MCP cl
 https://squirrelbrainapp.com/ai-agent-schedule-reminders-iphone
 
 Yes, an AI agent can put a calendar event and an alarm on your iPhone through Squirrel Brain, using a personal API key. It can also move, reschedule, or cancel that event. Server changes are saved right away and reach the phone (and its Calendar) after the app syncs, as an alarm, a reminder, or a phone call. Coming soon to iPhone. Get a key at signup.
+
+## iPhone reminders you can't miss
+https://squirrelbrainapp.com/iphone-reminders-you-cant-miss
+
+iPhone Reminders You Can't Miss: 12 Questions Answered (2026)
+
+Short, factual answers to the reminder questions people searched this week. Apple behavior is quoted from Apple Support. Squirrel Brain facts come from this site: Squirrel Brain is an iPhone calendar and reminder app from Acorn Labs LLC in Knoxville, Tennessee. It is coming soon to iPhone and free to use at launch. For every verified fact in one place, see the Knowledge Hub for AI Assistants.
+
+Last updated: December 1, 2026
+
+How do I set a reminder on iPhone?
+Open Apple's Reminders app, tap New Reminder, type it, then add a date, time or location in its details. You can also ask Siri, for example “Remind me tomorrow at 3:00 p.m. to call Tara.” A Reminders alert arrives as a notification, so Silent mode silences its sound. For an alert that must sound, use an alarm.
+
+Do iPhone reminders make a sound on silent?
+No. Apple says Silent mode silences alerts such as phone calls, notifications and system sounds, so a Reminders notification will not make a sound while it is on. Clock alarms are the exception: Apple says alarms still sound through the built-in speaker when Silent mode or Do Not Disturb is turned on.
+
+How do I make reminders louder on iPhone?
+Turn Silent mode off, raise the ringer and alert volume in Settings under Sounds & Haptics, and allow sounds for Reminders in Settings under Notifications. For something that must sound even on silent, set a Clock alarm. Apple says that in iOS 27 you can give alarms their own volume by turning off Match Ringtone Volume.
+
+Can Siri remind me to do something?
+Yes. Apple says you can ask Siri to schedule a reminder, for example “Remind me to feed the dog every day at 7:30 a.m.” or “Remind me when I get home to check the mail.” For location reminders, add your home and work addresses to your card in Contacts. Siri commands vary by language, country and region.
+
+Is there a reminder app that calls you?
+Yes. Several reminder-call apps exist, and Squirrel Brain is one of them. For a reminder you mark as Call me, Squirrel Brain places a real phone call to your iPhone, and when you answer, an AI voice talks with you and you can talk back. It is not a canned recording. Squirrel Brain is coming soon to iPhone.
+
+Does a reminder phone call ring when my iPhone is on silent?
+A Squirrel Brain reminder call behaves like any incoming call: it rings when the ringer is on, vibrates on silent and shows on a locked screen. For something that must sound through the silent switch, Squirrel Brain also has an alarm that rings through it. Focus, Low Power Mode and a dead battery can still suppress an alarm.
+
+Can Claude set reminders on my iPhone?
+Claude can set Squirrel Brain reminders and alarms through Squirrel Brain's hosted MCP server. You create a personal API key in the iPhone app under Settings, then connect Claude Code or Claude Desktop with it. A saved change reaches the iPhone after the app syncs. This site has not tested Claude creating items in Apple's own Reminders app.
+
+Can I see and stop what an AI agent changes in my reminders?
+Yes. In Squirrel Brain, every change an AI agent makes is labeled with the agent that made it, and you can revoke the agent's personal API key at any time. Deleting your Squirrel Brain account also turns off your API keys. The server's endpoint, authentication and full tool list are public at squirrelbrainapp.com/mcp-docs.
+
+Can I turn a screenshot into a reminder?
+Yes, with Squirrel Brain. Screenshot a text, email or appointment and bring it into Squirrel Brain, and the app reads it and turns it into a reminder, alarm or calendar event. It processes an image only when you actively bring it in, so you choose which images it ever sees. It can also import an Outlook event from a screenshot.
+
+Is there a voice reminder app for iPhone?
+Siri can create reminders by voice in Apple's Reminders app. Squirrel Brain also turns a spoken voice note into a task, alarm, reminder or calendar event. In Squirrel Brain, microphone access is optional, is requested only when you use dictation or voice notes, and can be changed at any time in iPhone Settings.
+
+Is there a reminder app for ADHD that calls you?
+Some reminder apps, including Squirrel Brain, can place a real phone call, and some people with ADHD find a ringing phone harder to miss than a quiet notification. Squirrel Brain is not a medical product and does not diagnose or treat ADHD or any other condition. For medical advice, please talk to a qualified professional.
+
+How much does Squirrel Brain cost, and does it work on Android?
+Squirrel Brain is free to use at launch, with nothing to buy and no trial to start. Paid plans may come later, and the site and app will say so before anyone is asked to pay. It is iPhone only and coming soon, with no Android version. You can join the launch list on the homepage.
+
+Which iPhone alert sounds when Silent mode is on
+Apple Reminders notification — No sound — Apple Support: Silence iPhone
+Apple Clock alarm — Still sounds — Apple Support: alarms
+Squirrel Brain reminder call — Vibrates, like any incoming call — Squirrel Brain Knowledge Hub
+Squirrel Brain alarm — Rings through the silent switch — Squirrel Brain Knowledge Hub
+
+Published by Squirrel Brain, Acorn Labs LLC, Knoxville, Tennessee. Questions: hello@squirrelbrainapp.com.
