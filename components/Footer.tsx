@@ -171,6 +171,9 @@ export default function Footer() {
               <Link href="/can-chatgpt-set-iphone-reminder" className="text-sm text-muted hover:text-ink transition-colors">
                 Can ChatGPT set a reminder?
               </Link>
+              <Link href="/iphone-reminders-you-cant-miss" className="text-sm text-muted hover:text-ink transition-colors">
+                iPhone reminders you can&apos;t miss
+              </Link>
             </nav>
           </div>
 
