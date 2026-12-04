@@ -8,7 +8,7 @@
 //  • No reviews, ratings, testimonials, or press claims.
 //  • Call/alarm copy mirrors the site's existing, established phrasing:
 //    "phone-call-style reminders", "loud alarms", "rings your phone".
-//  • iOS only. Pre-launch → every CTA points at the launch list.
+//  • iOS only. Every public CTA points at the live App Store listing.
 
 export type LandingSection = {
   /** Optional small uppercase eyebrow above the H2 */
@@ -140,7 +140,7 @@ export const LANDING_PAGES: LandingPageData[] = [
       },
       {
         q: "What device does it run on?",
-        a: "iPhone, for now. Squirrel Brain is pre-launch — join the launch list and you'll be first into the beta.",
+        a: "iPhone, for now. Squirrel Brain is available now on the App Store.",
       },
     ],
     related: ["can-chatgpt-set-iphone-reminder", "reminder-app-that-calls-you", "live-call-assistant-reminders", "screenshot-to-reminder-app", "voice-note-reminder-app", "photo-to-reminder-app", "second-brain-app"],
@@ -198,7 +198,7 @@ export const LANDING_PAGES: LandingPageData[] = [
       },
       {
         q: "Does it work on iPhone?",
-        a: "Yes — Squirrel Brain is an iPhone app. It's pre-launch, so join the launch list to be first into the beta.",
+        a: "Yes — Squirrel Brain is an iPhone app, available now on the App Store.",
       },
     ],
     related: ["outlook-screenshot-reminder", "loud-reminder-app", "live-call-assistant-reminders", "photo-to-reminder-app", "ai-reminder-app"],
@@ -256,7 +256,7 @@ export const LANDING_PAGES: LandingPageData[] = [
       },
       {
         q: "Does it work hands-free on iPhone?",
-        a: "Squirrel Brain is an iPhone app built around fast, one-tap voice capture for hands-busy moments. It's pre-launch — join the launch list to get early access.",
+        a: "Squirrel Brain is an iPhone app built around fast, one-tap voice capture for hands-busy moments. It is available now on the App Store.",
       },
     ],
     related: ["ai-reminder-app", "second-brain-app", "photo-to-reminder-app", "loud-reminder-app", "adhd-reminder-app"],
@@ -370,7 +370,7 @@ export const LANDING_PAGES: LandingPageData[] = [
       },
       {
         q: "Does it work on iPhone?",
-        a: "Yes, Squirrel Brain is an iPhone app. It's pre-launch — join the launch list to be first into the beta.",
+        a: "Yes, Squirrel Brain is an iPhone app, available now on the App Store.",
       },
     ],
     related: ["reminder-app-that-calls-you", "adhd-reminder-app", "live-call-assistant-reminders", "talking-reminder-app", "ai-reminder-app", "voice-note-reminder-app", "reminder-app-for-sales-reps"],
@@ -426,7 +426,7 @@ export const LANDING_PAGES: LandingPageData[] = [
       },
       {
         q: "What device does it run on?",
-        a: "iPhone, for now. Squirrel Brain is pre-launch — join the launch list to get early access.",
+        a: "iPhone, for now. Squirrel Brain is available now on the App Store.",
       },
     ],
     related: ["ai-agent-reminder-app", "ai-reminder-app", "voice-note-reminder-app", "photo-to-reminder-app", "loud-reminder-app"],
@@ -482,7 +482,7 @@ export const LANDING_PAGES: LandingPageData[] = [
       },
       {
         q: "What does it cost?",
-        a: "Squirrel Brain is free to use at launch: nothing to buy and no trial to start. Paid plans may come later, and we will say so clearly first. Join the launch list to hear when it is ready.",
+        a: "Squirrel Brain is free to download on the App Store. Optional Squirrel Brain Plus is $14.99/month with a 1-week free trial for new subscribers.",
       },
     ],
     related: ["reminder-app-for-field-service", "outlook-screenshot-reminder", "photo-to-reminder-app", "voice-note-reminder-app", "loud-reminder-app"],
@@ -538,7 +538,7 @@ export const LANDING_PAGES: LandingPageData[] = [
       },
       {
         q: "Does this work on iPhone?",
-        a: "Yes — Squirrel Brain is an iPhone app. It's pre-launch, so join the launch list to be first into the beta.",
+        a: "Yes — Squirrel Brain is an iPhone app, available now on the App Store.",
       },
     ],
     related: ["screenshot-to-reminder-app", "loud-reminder-app", "reminder-app-for-sales-reps", "ai-reminder-app"],
@@ -839,7 +839,7 @@ export const LANDING_PAGES: LandingPageData[] = [
       },
       {
         q: "What device does it run on?",
-        a: "iPhone, for now. Squirrel Brain is pre-launch — join the launch list to get early access.",
+        a: "iPhone, for now. Squirrel Brain is available now on the App Store.",
       },
     ],
     related: ["reminder-app-for-sales-reps", "photo-to-reminder-app", "loud-reminder-app", "outlook-screenshot-reminder"],
@@ -895,7 +895,7 @@ export const LANDING_PAGES: LandingPageData[] = [
       },
       {
         q: "Does it work on iPhone?",
-        a: "Yes — Squirrel Brain is an iPhone app. It's pre-launch, so join the launch list to be first into the beta.",
+        a: "Yes — Squirrel Brain is an iPhone app, available now on the App Store.",
       },
     ],
     related: ["photo-to-reminder-app", "screenshot-to-reminder-app", "loud-reminder-app", "second-brain-app"],
@@ -960,7 +960,7 @@ export const LANDING_PAGES: LandingPageData[] = [
       },
       {
         q: "Does it work on iPhone?",
-        a: "Yes — Squirrel Brain is an iPhone app. It's pre-launch, so join the launch list to be first in.",
+        a: "Yes — Squirrel Brain is an iPhone app, available now on the App Store.",
       },
     ],
     related: ["daily-bible-verse-call", "live-call-assistant-reminders", "reminder-app-that-calls-you", "loud-reminder-app", "ai-reminder-app"],
@@ -1025,7 +1025,7 @@ export const LANDING_PAGES: LandingPageData[] = [
       },
       {
         q: "Does it work on iPhone?",
-        a: "Yes — Squirrel Brain is an iPhone app. It's pre-launch, so join the launch list to be first in.",
+        a: "Yes — Squirrel Brain is an iPhone app, available now on the App Store.",
       },
     ],
     related: ["daily-pep-talk-call-app", "reminder-app-that-calls-you", "loud-reminder-app", "ai-reminder-app"],
@@ -1084,7 +1084,7 @@ export const LANDING_PAGES: LandingPageData[] = [
       },
       {
         q: "What device does it run on?",
-        a: "iPhone, for now. There is no Android app. Squirrel Brain is pre-launch — join the launch list and you'll be first into the beta.",
+        a: "iPhone, for now. There is no Android app. Squirrel Brain is available now on the App Store.",
       },
     ],
     related: [
@@ -1153,7 +1153,7 @@ export const LANDING_PAGES: LandingPageData[] = [
       },
       {
         q: "Does it work on iPhone?",
-        a: "Yes — Squirrel Brain is an iPhone app. There is no Android app. It's pre-launch, so join the launch list to be first into the beta.",
+        a: "Yes — Squirrel Brain is an iPhone app, available now on the App Store. There is no Android app.",
       },
     ],
     related: [

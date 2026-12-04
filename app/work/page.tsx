@@ -282,7 +282,7 @@ export default function WorkPage() {
                 Your next meeting is in 20 minutes. Capture this one first.
               </h2>
               <p className="text-muted text-lg mb-8">
-                Join the launch list — we&rsquo;ll tell you the moment it&rsquo;s ready.
+                Available now for iPhone.
               </p>
               <CtaButton size="lg" />
             </FadeIn>

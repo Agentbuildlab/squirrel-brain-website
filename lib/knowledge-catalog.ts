@@ -1,14 +1,14 @@
 // Single source for /knowledge: the visible Q&A and the FAQPage JSON-LD are built from the same data,
 // so the markup always matches the page. Facts are only ones already published on squirrelbrainapp.com
 // (home, pricing, support, MCP docs, privacy, llms.txt). No ratings, awards, or invented numbers.
-// PRICE: keep this in one place. Update PRICE_ANSWER and PRICE_FACT together when the pricing PR (#22) or launch changes it.
+// PRICE: keep this in one place. Update the what-does-it-cost answer and PRICE_FACT together when pricing changes.
 export const ORIGIN = "https://squirrelbrainapp.com";
 export const CATALOG_PATH = "/knowledge";
 export const CATALOG_URL = `${ORIGIN}${CATALOG_PATH}`;
-export const LAST_UPDATED = "2026-11-26";
-export const LAST_UPDATED_LABEL = "November 26, 2026";
+export const LAST_UPDATED = "2026-12-03";
+export const LAST_UPDATED_LABEL = "December 3, 2026";
 
-export const PRICE_FACT = "Free to use at launch. Nothing to buy and no trial to start. Paid plans may come later, and the site will say so before anyone is asked to pay.";
+export const PRICE_FACT = "Free to download on the App Store. Optional Squirrel Brain Plus is $14.99/month with a 1-week free trial for new subscribers.";
 
 export type Qa = { id: string; question: string; answer: string };
 export type QaGroup = { id: string; heading: string; qas: Qa[] };
@@ -26,12 +26,12 @@ export const qaGroups: QaGroup[] = [
       {
         id: "what-does-it-cost",
         question: "How much does Squirrel Brain cost?",
-        answer: "Squirrel Brain is free to use at launch. There is nothing to buy and no trial to start. Paid plans may come later, and the website and the app will say so clearly before anyone is asked to pay. Any billing would be handled by Apple through your iPhone's Settings, under Subscriptions.",
+        answer: "Squirrel Brain is free to download on the App Store. Optional Squirrel Brain Plus is $14.99 per month, with a 1-week free trial for new subscribers. Apple charges your Apple ID and renews the subscription unless you cancel at least 24 hours before the period ends. Manage or cancel anytime in Settings, under Apple ID, then Subscriptions.",
       },
       {
         id: "which-phones",
         question: "Is Squirrel Brain available on Android?",
-        answer: "No. Squirrel Brain is iPhone only and is coming soon to iPhone, so there is no Android version. People can join the launch list on the homepage for a note when it is ready. A personal API key for AI agents is available now at squirrelbrainapp.com/signup, and the MCP server is already live.",
+        answer: "No. Squirrel Brain is iPhone only and is available now on the App Store, so there is no Android version. Download it for iPhone from the App Store. A personal API key for AI agents is available at squirrelbrainapp.com/signup, and the MCP server is already live so a connected assistant can read and update your calendar.",
       },
     ],
   },
@@ -140,14 +140,14 @@ export const expertise = [
   "How AI is used: the voice on a Squirrel Brain call is AI, and the site says so. Every change an agent makes is labeled with the agent that made it.",
   "Privacy controls: permissions are optional and requested only when a feature is used, you choose which images the app sees, and you can delete your account in the app.",
   "Support: hello@squirrelbrainapp.com, with a stated reply time of two business days.",
-  "What we do not claim: no awards, no ratings, no reviews, and no medical claims. Squirrel Brain is pre-launch, so there are no App Store ratings yet.",
+  "What we do not claim: no awards, no ratings, no reviews, and no medical claims. We do not cite App Store ratings.",
 ];
 
 export const whyChoose = [
   { heading: "It can actually reach you", text: "Squirrel Brain places a real phone call for the reminder you cannot miss, and the alarm rings through the silent switch. It says plainly that Focus, Low Power Mode, and a dead battery can still suppress an alarm." },
   { heading: "It works with your AI agent", text: "A built-in MCP server lets Claude Code, Claude Desktop, Cursor, or your own agent set real alarms and reminders on your iPhone. You can revoke the key, and every change is labeled." },
   { heading: "Capture without typing", text: "Voice notes, photos, screenshots, texts, and emails become reminders, alarms, notes, and calendar events." },
-  { heading: "Honest about its limits", text: "It is iPhone only, pre-launch, and not a guaranteed alarm service or a medical product." },
+  { heading: "Honest about its limits", text: "It is iPhone only, and not a guaranteed alarm service or a medical product." },
   { heading: "Best for", text: "People who miss quiet notifications, field reps and techs, busy parents, and anyone who wants an AI agent to put things on their real phone. It may not fit you if you need Android or an alarm you can rely on as the only safeguard." },
 ];
 

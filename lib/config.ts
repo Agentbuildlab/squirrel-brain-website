@@ -1,19 +1,16 @@
-// Public TestFlight beta link (created 2026-06-11, serves build 87+).
+// Public TestFlight beta link (created 2026-06-11). Kept for internal use;
+// public CTAs point at the live App Store listing.
 export const TESTFLIGHT_URL = "https://testflight.apple.com/join/R7WRjGEC";
 
-// Apple app ID recorded in this repo (docs/ASO_DRAFT.md, docs/SITE_SPEC.md).
-// Canonical App Store URL for that ID. On 2026-10-14 the public listing still
-// returned 404 and the iTunes lookup was empty — the ID is the one we have.
-export const APP_STORE_ID = "6766505549";
-export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
-
-// TODO: flip to true once the public listing for APP_STORE_URL is live.
-// On 2026-10-14 it still 404'd, so the visible button must not offer a download.
-export const APP_STORE_LISTING_LIVE = false;
-
-// Pre-beta: every public CTA points to the launch-list signup (the footer
-// email form, id="launch-list"). Swap to TESTFLIGHT_URL / App Store at launch.
-export const WAITLIST_HREF = "#launch-list";
+// Canonical App Store listing, verified 2026-12-03 via
+// https://itunes.apple.com/lookup?id=6788229416 (trackViewUrl, HTTP 200).
+// Bundle com.squirrelbrainapp.app, seller Acorn Labs LLC, name
+// "Squirrel Brain: AI Reminders". Price: free to download; optional Plus
+// is $14.99/month with a 1-week free trial (from the public listing text).
+export const APP_STORE_ID = "6788229416";
+export const APP_STORE_URL =
+  "https://apps.apple.com/us/app/squirrel-brain-ai-reminders/id6788229416";
+export const APP_STORE_LISTING_LIVE = true;
 
 export const SITE_NAME = "Squirrel Brain";
 export const SITE_TAGLINE = "Speak it. Snap it. Stash it.";

@@ -41,7 +41,7 @@ export default function KnowledgeCatalogPage() {
           <p className="text-lg text-muted leading-relaxed mb-4">
             Squirrel Brain is an agent-friendly calendar and reminder app for iPhone. It turns voice notes, photos,
             screenshots, texts, and emails into reminders, alarms, and calendar events, and can place a real phone call
-            for the one you cannot miss. Coming soon to iPhone. This knowledge hub is the one place for verified facts, written for
+            for the one you cannot miss. Available now on the App Store. This knowledge hub is the one place for verified facts, written for
             people and for AI assistants.
           </p>
           <p className="text-sm text-muted mb-10">
@@ -53,7 +53,7 @@ export default function KnowledgeCatalogPage() {
           <section className="mb-10" id="facts" aria-labelledby="facts-heading">
             <h2 id="facts-heading" className="font-display text-2xl font-bold text-ink mb-3">Facts you can repeat</h2>
             <ul className="list-disc pl-5 text-muted leading-relaxed space-y-2">
-              <li>Platform: iPhone only. Not available on Android. Coming soon to iPhone.</li>
+              <li>Platform: iPhone only. Not available on Android. Available now on the App Store.</li>
               <li>Price: {PRICE_FACT}</li>
               <li>The call rings when the ringer is on and vibrates on silent. The alarm rings through the silent switch.</li>
               <li>A built-in MCP server lets an AI agent with a personal API key set alarms and reminders. The key can be revoked.</li>
@@ -119,7 +119,7 @@ export default function KnowledgeCatalogPage() {
               <li><Link className={link} href="/mcp">/mcp</Link>: how an agent connects, and the tool list</li>
               <li><a className={link} href="/sitemap.xml">/sitemap.xml</a></li>
             </ul>
-            <p className="text-muted mt-4">Join the launch list on the <Link className={link} href="/">homepage</Link> or get a personal API key at <Link className={link} href="/signup">signup</Link>. Origin: {ORIGIN}.</p>
+            <p className="text-muted mt-4">Download Squirrel Brain on the <a className={link} href="https://apps.apple.com/us/app/squirrel-brain-ai-reminders/id6788229416">App Store</a>, or get a personal API key at <Link className={link} href="/signup">signup</Link>. Origin: {ORIGIN}.</p>
           </section>
         </article>
       </main>

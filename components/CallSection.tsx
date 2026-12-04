@@ -11,7 +11,7 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import { WAITLIST_HREF } from "@/lib/config";
+import AppStoreButton from "@/components/AppStoreButton";
 import TwoWayCallDemo from "@/components/TwoWayCallDemo";
 
 // ── Main section ──────────────────────────────────────────────────────────
@@ -102,17 +102,7 @@ export default function CallSection() {
             </p>
             <div className="mb-10" />
 
-            <a
-              href={WAITLIST_HREF}
-              className="inline-flex items-center gap-2 font-bold text-base px-8 py-4 rounded-full hover:opacity-90 active:scale-[0.98] transition-all"
-              style={{
-                background: "#3fae6e",
-                color: "white",
-                boxShadow: "0 4px 20px rgba(63,174,110,0.4)",
-              }}
-            >
-              Join the launch list
-            </a>
+            <AppStoreButton size="lg" />
           </motion.div>
 
           {/* RIGHT: phone ringing */}

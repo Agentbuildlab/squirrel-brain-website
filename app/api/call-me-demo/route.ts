@@ -37,7 +37,7 @@ export async function POST(req: Request) {
   const demoKey = process.env.CALL_DEMO_KEY;
   if (!endpoint || !demoKey) {
     return NextResponse.json(
-      { error: "The live demo line isn't connected yet — join the launch list and we'll call you at launch." },
+      { error: "The live demo line isn't connected yet. Download Squirrel Brain on the App Store." },
       { status: 503 }
     );
   }

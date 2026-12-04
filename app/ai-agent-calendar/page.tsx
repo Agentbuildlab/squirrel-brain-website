@@ -9,7 +9,7 @@ const PATH = "/ai-agent-calendar";
 const ORIGIN = "https://squirrelbrainapp.com";
 const TITLE = "AI Agent Calendar: one your agent can update on its own | Squirrel Brain";
 const DESCRIPTION =
-  "The calendar your AI agent can use on its own. A personal API key lets any MCP client read and update Squirrel Brain on iPhone. Coming soon to iPhone. Free to use at launch.";
+  "The calendar your AI agent can use on its own. A personal API key lets any MCP client read and update Squirrel Brain on iPhone. Available now on the App Store. Free to download; optional Plus is $14.99/month with a 1-week trial.";
 
 export const metadata = pageMeta(TITLE, DESCRIPTION, PATH);
 
@@ -32,7 +32,7 @@ const FAQS = [
   },
   {
     q: "Is the iPhone app out, and what does it cost?",
-    a: "Coming soon to iPhone. It is free to use at launch. Nothing to buy and no trial to start. You can get a key now at signup.",
+    a: "Available now on the App Store. It is free to download. Optional Squirrel Brain Plus is $14.99/month with a 1-week free trial. You can get a key now at signup.",
   },
 ];
 
@@ -95,7 +95,7 @@ export default function AiAgentCalendarPage() {
               </nav>
               <FadeIn immediate>
                 <p className="inline-flex items-center gap-2 bg-accent-light text-accent text-xs font-bold px-3 py-1.5 rounded-full mb-6 uppercase tracking-wide">
-                  Coming soon to iPhone
+                  Available now for iPhone
                 </p>
               </FadeIn>
               <FadeIn immediate delay={0.08}>
@@ -110,7 +110,7 @@ export default function AiAgentCalendarPage() {
                 <p className="text-lg text-muted leading-relaxed max-w-xl">
                   Squirrel Brain is an agent-friendly calendar and reminder app for iPhone:
                   any MCP client can read and update it on its own with a personal API key.
-                  Coming soon to iPhone, and free to use at launch.
+                  Available now on the App Store. Free to download; optional Plus is $14.99/month with a 1-week trial.
                 </p>
               </FadeIn>
             </div>
@@ -152,7 +152,7 @@ export default function AiAgentCalendarPage() {
                 <li>
                   Get a personal key at{" "}
                   <Link href="/signup" className="text-accent font-semibold underline underline-offset-4">signup</Link>
-                  . It is ready right away. You can also make one in the iOS app. Coming soon to iPhone.
+                  . It is ready right away. You can also make one in the iOS app, available now on the App Store.
                 </li>
                 <li>
                   Add Squirrel Brain to any MCP client that can send a custom header. Claude Code,

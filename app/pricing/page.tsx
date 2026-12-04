@@ -5,14 +5,14 @@ import FadeIn from "@/components/FadeIn";
 import CtaButton from "@/components/CtaButton";
 
 export const metadata: Metadata = {
-  title: "Free to use",
+  title: "Pricing",
   description:
-    "Squirrel Brain is free to use at launch. There is nothing to buy and no trial to start.",
+    "Squirrel Brain is free to download on the App Store. Optional Squirrel Brain Plus is $14.99/month with a 1-week free trial for new subscribers.",
   alternates: { canonical: "/pricing" },
 };
 
-// Free-launch page. The earlier two-plan pricing page (Standard / Plus, 7-day
-// trial) was removed on 2026-10-04 because 1.0 launches free with the paywall off.
+// Live App Store pricing (verified 2026-12-03 iTunes lookup + listing text):
+// free to download; optional Plus is $14.99/month with a 1-week trial.
 export default function PricingPage() {
   return (
     <>
@@ -29,19 +29,20 @@ export default function PricingPage() {
                 id="pricing-heading"
                 className="font-display text-5xl sm:text-6xl font-extrabold text-ink mb-5"
               >
-                Free to use
+                Pricing
               </h1>
             </FadeIn>
             <FadeIn immediate delay={0.08}>
               <p className="text-xl text-muted mb-4">
-                Squirrel Brain is free to use at launch. There is nothing to buy and no
-                trial to start.
+                Squirrel Brain is free to download on the App Store.
               </p>
             </FadeIn>
             <FadeIn immediate delay={0.14}>
               <p className="text-base text-muted mb-10">
-                Paid plans may come later. If they do, we will say so clearly before
-                anyone is asked to pay.
+                Optional Squirrel Brain Plus is $14.99/month, with a 1-week free
+                trial for new subscribers. Apple bills and renews the subscription
+                unless you cancel at least 24 hours before the period ends. Manage
+                or cancel anytime in Settings &gt; Apple ID &gt; Subscriptions.
               </p>
             </FadeIn>
             <FadeIn immediate delay={0.2}>

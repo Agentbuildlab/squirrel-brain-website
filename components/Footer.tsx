@@ -1,85 +1,7 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import posthog from "posthog-js";
-import { REF_STORAGE_KEY, submitLaunchSignup, type LaunchSignupResponse } from "@/components/waitlistSignup";
-
-// Referral state shape returned by /api/launch-signup (see lib/referral.ts).
-type SignupResult = LaunchSignupResponse;
+import AppStoreButton from "@/components/AppStoreButton";
 
 export default function Footer() {
-  const [email, setEmail] = useState("");
-  const [website, setWebsite] = useState(""); // honeypot
-  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
-  const [message, setMessage] = useState("");
-  const [result, setResult] = useState<SignupResult>({});
-  const [copied, setCopied] = useState(false);
-
-  // Referral capture: a ?ref=CODE landing sticks for the whole visit (and
-  // future visits) so the credit survives navigation before signup.
-  useEffect(() => {
-    try {
-      const ref = new URLSearchParams(window.location.search).get("ref");
-      if (ref && /^[a-z0-9]{6,12}$/.test(ref)) {
-        if (localStorage.getItem(REF_STORAGE_KEY) !== ref) {
-          localStorage.setItem(REF_STORAGE_KEY, ref);
-          posthog.capture("referral_landing", { ref });
-        }
-      }
-    } catch {
-      /* storage unavailable — referral credit just won't persist */
-    }
-  }, []);
-
-  async function copyReferral() {
-    if (!result.referralUrl) return;
-    try {
-      await navigator.clipboard.writeText(result.referralUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-      posthog.capture("referral_share_click", { method: "copy" });
-    } catch {
-      /* clipboard blocked — the link is still visible to select manually */
-    }
-  }
-
-  async function shareReferral() {
-    if (!result.referralUrl) return;
-    posthog.capture("referral_share_click", { method: "native_share" });
-    try {
-      await navigator.share({
-        title: "Squirrel Brain",
-        text: "The second brain that rings you back — join the launch list with my link:",
-        url: result.referralUrl,
-      });
-    } catch {
-      /* user cancelled the share sheet */
-    }
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (status === "loading") return;
-    setStatus("loading");
-    setMessage("");
-    const outcome = await submitLaunchSignup(email, website);
-    if (outcome.ok) {
-      // `waitlist_signup` (with this page's path) is captured inside submitLaunchSignup.
-      setResult(outcome.data);
-      setStatus("done");
-      setMessage(
-        outcome.data.already
-          ? "You're already on the list — we'll be in touch the moment it's ready."
-          : "You're on the list! We'll email you the moment Squirrel Brain is ready."
-      );
-      setEmail("");
-    } else {
-      setStatus("error");
-      setMessage(outcome.error);
-    }
-  }
-
   return (
     <footer className="bg-bg border-t border-border mt-24" role="contentinfo">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
@@ -177,113 +99,15 @@ export default function Footer() {
             </nav>
           </div>
 
-          {/* Newsletter + legal column — this IS the launch list (CTAs anchor here) */}
-          <div id="launch-list" className="scroll-mt-24">
+          {/* Download + legal column */}
+          <div>
             <p className="text-xs font-bold tracking-widest uppercase text-accent mb-4">
-              Join the launch list
+              Download the app
             </p>
             <p className="text-sm text-muted mb-3">
-              We&rsquo;ll email you the moment Squirrel Brain is ready — and you&rsquo;ll be
-              first into the beta.
+              Available now for iPhone.
             </p>
-            {status === "done" ? (
-              <div
-                className="rounded-lg px-3.5 py-3 text-sm"
-                style={{ background: "#E2F5EC", border: "1px solid rgba(63,174,110,0.3)", color: "#1f6b43" }}
-                role="status"
-              >
-                <p className="flex items-start gap-2.5">
-                  <span aria-hidden="true">🐿️</span>
-                  <span>
-                    {typeof result.position === "number" ? (
-                      <>
-                        You&rsquo;re <strong>#{result.position}</strong> on the launch list!
-                        {result.referrals ? ` (${result.referrals} friend${result.referrals === 1 ? "" : "s"} joined with your link)` : ""}
-                      </>
-                    ) : (
-                      message
-                    )}
-                  </span>
-                </p>
-                {result.referralUrl && (
-                  <div className="mt-3">
-                    <p className="text-xs mb-1.5" style={{ color: "#1f6b43" }}>
-                      Every friend who joins with your link moves you up <strong>5 spots</strong>:
-                    </p>
-                    <div className="flex gap-1.5">
-                      <input
-                        readOnly
-                        value={result.referralUrl}
-                        onFocus={(e) => e.target.select()}
-                        className="flex-1 min-w-0 text-xs bg-white border rounded-md px-2 py-1.5"
-                        style={{ borderColor: "rgba(63,174,110,0.3)", color: "#1f6b43" }}
-                        aria-label="Your referral link"
-                      />
-                      <button
-                        type="button"
-                        onClick={copyReferral}
-                        className="text-xs font-bold px-2.5 py-1.5 rounded-md text-white whitespace-nowrap"
-                        style={{ background: "#3fae6e" }}
-                      >
-                        {copied ? "Copied!" : "Copy"}
-                      </button>
-                      {typeof navigator !== "undefined" && "share" in navigator && (
-                        <button
-                          type="button"
-                          onClick={shareReferral}
-                          className="text-xs font-bold px-2.5 py-1.5 rounded-md whitespace-nowrap"
-                          style={{ background: "white", color: "#1f6b43", border: "1px solid rgba(63,174,110,0.3)" }}
-                        >
-                          Share
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <form className="flex gap-2" onSubmit={handleSubmit} aria-label="Launch list signup">
-                <label htmlFor="footer-email" className="sr-only">
-                  Email address
-                </label>
-                <input
-                  id="footer-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="flex-1 min-w-0 text-sm bg-white border border-border rounded-lg px-3 py-2 text-ink placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition"
-                  autoComplete="email"
-                />
-                {/* Honeypot — hidden from real users, catches bots */}
-                <input
-                  type="text"
-                  name="website"
-                  value={website}
-                  onChange={(e) => setWebsite(e.target.value)}
-                  tabIndex={-1}
-                  autoComplete="off"
-                  aria-hidden="true"
-                  style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
-                />
-                <button
-                  type="submit"
-                  disabled={status === "loading"}
-                  className="text-sm font-semibold bg-accent text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity whitespace-nowrap disabled:opacity-60"
-                >
-                  {status === "loading" ? "Joining…" : "Join the list"}
-                </button>
-              </form>
-            )}
-            {status === "error" && (
-              <p className="text-xs mt-2" style={{ color: "#c0392b" }} role="alert">
-                {message}
-              </p>
-            )}
-            {status !== "done" && (
-              <p className="text-xs text-muted/60 mt-2">No spam. Unsubscribe any time.</p>
-            )}
+            <AppStoreButton />
 
             <div className="mt-6 flex flex-wrap gap-4">
               <Link
@@ -330,7 +154,7 @@ export default function Footer() {
           <p className="text-xs text-muted">
             &copy; {new Date().getFullYear()} Squirrel Brain. Made for people with too much to remember.
           </p>
-          <p className="text-xs text-muted">Coming soon to iPhone · free to use</p>
+          <p className="text-xs text-muted">Available now for iPhone</p>
         </div>
       </div>
     </footer>

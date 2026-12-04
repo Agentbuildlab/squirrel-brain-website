@@ -169,10 +169,10 @@ export default function DemosPage() {
           <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center">
             <FadeIn>
               <h2 id="demos-cta-heading" className="font-display text-3xl font-bold text-ink mb-5">
-                Seen enough? Get on the launch list.
+                Seen enough? Get it on the App Store.
               </h2>
               <p className="text-muted text-lg mb-8">
-                We&rsquo;ll email you the moment it opens — and you&rsquo;ll be first into the beta.
+                Available now for iPhone.
               </p>
               <CtaButton size="lg" />
             </FadeIn>

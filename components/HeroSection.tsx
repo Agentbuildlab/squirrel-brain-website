@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { WAITLIST_HREF } from "@/lib/config";
+import { APP_STORE_URL } from "@/lib/config";
 import AppStoreButton from "@/components/AppStoreButton";
 import { T } from "@/components/v2/PhoneKit";
 import InteractiveCall from "@/components/InteractiveCall";
@@ -82,7 +82,7 @@ export default function HeroSection() {
             transition={{ duration: 0.5, delay: 0.1 }}
           >
             <a
-              href={WAITLIST_HREF}
+              href={APP_STORE_URL}
               className="inline-flex items-center gap-2 text-xs font-bold px-3.5 py-1.5 rounded-full mb-6 lg:mb-8 tracking-wide hover:opacity-80 transition-opacity"
               style={{ background: "#FFF0E6", color: T.orange }}
             >
@@ -90,7 +90,7 @@ export default function HeroSection() {
                 className="w-1.5 h-1.5 rounded-full"
                 style={{ background: T.orange }}
               />
-              Coming soon to iPhone · join the list
+              Available now for iPhone
             </a>
           </motion.div>
 
@@ -160,7 +160,7 @@ export default function HeroSection() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.5 }}
           >
-            Free to use at launch · nothing to buy · iOS
+            Available now for iPhone
           </motion.p>
 
           {/* Interactive demo on mobile — the hook has to be tappable on a phone */}

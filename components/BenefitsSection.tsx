@@ -97,7 +97,7 @@ export default function BenefitsSection() {
             For AI agents
           </Link>
           {"  ·  "}
-          Free to use at launch · iPhone
+          Available now for iPhone
         </p>
       </div>
     </section>

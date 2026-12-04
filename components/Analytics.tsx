@@ -6,8 +6,8 @@
 //  • Pageviews on every App Router navigation (captured manually below, because
 //    client-side route changes don't trigger a full page load).
 //  • Autocapture of clicks (PostHog default) — so every CTA click, including the
-//    "Join the launch list" buttons, is tracked without extra code.
-//  • The waitlist conversion itself is captured explicitly in Footer.tsx.
+//    primary CTAs, is tracked without extra code.
+//  • Historical waitlist signups were captured in Footer.tsx; that form is no longer shown.
 //
 // person_profiles: "identified_only" keeps anonymous browsing cheap and private —
 // a PostHog person profile is only created once someone submits their email

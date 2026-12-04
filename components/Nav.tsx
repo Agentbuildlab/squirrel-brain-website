@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
-import { WAITLIST_HREF } from "@/lib/config";
+import AppStoreButton from "@/components/AppStoreButton";
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -70,15 +70,9 @@ export default function Nav() {
 
         {/* CTA */}
         <div className="flex items-center gap-3">
-          <a
-            href={WAITLIST_HREF}
-            className="hidden sm:inline-flex items-center gap-2 bg-accent text-white text-sm font-bold px-5 py-2.5 rounded-full hover:opacity-90 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M8 1.8a3 3 0 00-3 3c0 3.4-1.3 4.3-1.3 4.3h8.6S11 8.2 11 4.8a3 3 0 00-3-3zM6.8 11.8a1.2 1.2 0 002.4 0" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-            Join the list
-          </a>
+          <div className="hidden sm:block">
+            <AppStoreButton size="sm" />
+          </div>
 
           {/* Mobile hamburger */}
           <button
@@ -115,13 +109,9 @@ export default function Nav() {
                 {label}
               </Link>
             ))}
-            <a
-              href={WAITLIST_HREF}
-              className="mt-3 inline-flex items-center justify-center gap-2 bg-accent text-white text-sm font-bold px-5 py-3 rounded-full"
-              onClick={() => setMobileOpen(false)}
-            >
-              Join the launch list
-            </a>
+            <div className="mt-3" onClick={() => setMobileOpen(false)}>
+              <AppStoreButton size="sm" />
+            </div>
           </nav>
         </div>
       )}
