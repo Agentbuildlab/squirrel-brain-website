@@ -2,7 +2,7 @@
 
 > Companion to https://squirrelbrainapp.com/llms.txt. These are the public product pages listed in https://squirrelbrainapp.com/sitemap.xml, described in each page's own words. This file does not add reviews, ratings, or statistics.
 
-Squirrel Brain is an iOS app. Coming soon to iPhone: people join a launch list. The MCP server is already live for agents and developers. Free to use at launch.
+Squirrel Brain is an iOS app, available now on the App Store. The MCP server is already live for agents and developers. Free to download; optional Plus is $14.99/month with a 1-week free trial.
 
 ## Home
 https://squirrelbrainapp.com/
@@ -89,7 +89,7 @@ Pricing
 
 Free to use
 
-Squirrel Brain is free to use at launch. There is nothing to buy and no trial to start. Paid plans may come later, and we will say so clearly before anyone is asked to pay.
+Squirrel Brain is free to download on the App Store. Optional Squirrel Brain Plus is $14.99/month with a 1-week free trial for new subscribers.
 
 ## Developer docs
 https://squirrelbrainapp.com/mcp-docs
@@ -297,7 +297,7 @@ ADHD reminders that call you. Not a banner you swipe away — a real phone call 
 
 ADHD reminders that call you means a real phone call, not a treatment. Squirrel Brain does not diagnose or treat ADHD. For the one thing you can't miss, it places a real phone call that rings when your ringer's on, vibrates on silent, and reaches you on a locked screen.
 
-A banner you don't see is not a reminder. For things you can't miss, Squirrel Brain places a real phone call. When you answer, an AI voice talks with you — your day, a pep talk, or a prep call before a meeting — and you can talk right back. Not a canned recording. You choose which reminders escalate to a call and which stay gentle. iPhone only. Pre-launch — join the launch list.
+A banner you don't see is not a reminder. For things you can't miss, Squirrel Brain places a real phone call. When you answer, an AI voice talks with you — your day, a pep talk, or a prep call before a meeting — and you can talk right back. Not a canned recording. You choose which reminders escalate to a call and which stay gentle. iPhone only. Available now on the App Store.
 
 ## Live call assistant for reminders
 https://squirrelbrainapp.com/live-call-assistant-reminders
@@ -308,28 +308,28 @@ A live call assistant for reminders. Squirrel Brain places a real phone call for
 
 A live call assistant for reminders: Squirrel Brain places a real phone call that rings when your ringer's on, vibrates on silent, and reaches you on a locked screen. When you answer, it's a live two-way conversation — an AI voice talks with you, and you can talk right back.
 
-Answer it and you're not just listening — you talk back. Tell it to move the meeting, add a note, or walk you through your day, and it handles it on the call. You can also call it back and ask, or have it call you. You pick what it says and which reminders are worth a call. iPhone only. Pre-launch — join the launch list.
+Answer it and you're not just listening — you talk back. Tell it to move the meeting, add a note, or walk you through your day, and it handles it on the call. You can also call it back and ask, or have it call you. You pick what it says and which reminders are worth a call. iPhone only. Available now on the App Store.
 
 ## Knowledge Hub for AI Assistants
 https://squirrelbrainapp.com/knowledge
 
 Squirrel Brain knowledge hub (last updated Nov 26, 2026): verified facts, questions and answers for every feature, expertise and credentials, and why choose Squirrel Brain.
 
-Squirrel Brain is an agent-friendly calendar and reminder app for iPhone: any MCP client can read and update it on its own with a personal API key. Server changes are saved right away and reach the phone, and its Calendar, after the app syncs. Coming soon to iPhone. Free to use at launch. Get a key at https://squirrelbrainapp.com/signup. The call rings when the ringer is on and vibrates on silent. The alarm rings through the silent switch.
+Squirrel Brain is an agent-friendly calendar and reminder app for iPhone: any MCP client can read and update it on its own with a personal API key. Server changes are saved right away and reach the phone, and its Calendar, after the app syncs. Available now on the App Store. Free to download; optional Plus is $14.99/month with a 1-week trial. Get a key at https://squirrelbrainapp.com/signup. The call rings when the ringer is on and vibrates on silent. The alarm rings through the silent switch.
 
 ## Squirrel Brain vs reminder-call apps
 https://squirrelbrainapp.com/squirrel-brain-vs-reminder-call-apps
 
 Squirrel Brain vs reminder-call apps
 
-A factual comparison with Zangy, Callme, ToDoCall, ReminderCall, and FocusCall. Only what each product published, plus what Squirrel Brain itself does. The Squirrel Brain call vibrates on silent. Only the alarm rings through the silent switch. The other apps were not installed or tested for this page. Squirrel Brain is coming soon to iPhone.
+A factual comparison with Zangy, Callme, ToDoCall, ReminderCall, and FocusCall. Only what each product published, plus what Squirrel Brain itself does. The Squirrel Brain call vibrates on silent. Only the alarm rings through the silent switch. The other apps were not installed or tested for this page. Squirrel Brain is available now on the App Store.
 
 ## AI agent calendar
 https://squirrelbrainapp.com/ai-agent-calendar
 
 AI Agent Calendar: one your agent can update on its own | Squirrel Brain
 
-The calendar your AI agent can use on its own. Squirrel Brain is an agent-friendly calendar and reminder app for iPhone: any MCP client can read and update it on its own with a personal API key. Coming soon to iPhone, and free to use at launch.
+The calendar your AI agent can use on its own. Squirrel Brain is an agent-friendly calendar and reminder app for iPhone: any MCP client can read and update it on its own with a personal API key. Available now on the App Store. Free to download; optional Plus is $14.99/month with a 1-week trial.
 
 An agent can read today's agenda, list and search notes, tasks, and calendar events, add a calendar event with an iPhone alarm, move or reschedule it, cancel it, and list the alarms already set. It can save a note, a checklist, or a link, update a forever note, file a photo onto a board, send a banner, and chat in the Agent Portal. A change can become an alarm, a reminder, or a phone call on the iPhone. Server changes are saved right away and reach the phone (and its Calendar) after the app syncs.
 
@@ -338,29 +338,29 @@ Get a key at signup, add the server to any MCP client that can send a custom hea
 ## Is there a calendar AI agents can update on their own?
 https://squirrelbrainapp.com/calendar-ai-agents-can-update
 
-Yes, Squirrel Brain is a calendar and reminder app for iPhone that an AI agent can read and update on its own with a personal API key. The agent can add an event, move it, or cancel it, and each change is labeled with the agent that made it. Server changes are saved right away and reach the phone (and its Calendar) after the app syncs. Coming soon to iPhone. Get a key at signup.
+Yes, Squirrel Brain is a calendar and reminder app for iPhone that an AI agent can read and update on its own with a personal API key. The agent can add an event, move it, or cancel it, and each change is labeled with the agent that made it. Server changes are saved right away and reach the phone (and its Calendar) after the app syncs. Available now on the App Store. Get a key at signup.
 
 ## Is there a calendar with an MCP server?
 https://squirrelbrainapp.com/calendar-mcp-server
 
-Yes, Squirrel Brain is a calendar and reminder app for iPhone with a hosted MCP server, so any MCP client that can send a custom header can read and update it on its own with a personal API key. Server changes are saved right away and reach the phone (and its Calendar) after the app syncs. Coming soon to iPhone.
+Yes, Squirrel Brain is a calendar and reminder app for iPhone with a hosted MCP server, so any MCP client that can send a custom header can read and update it on its own with a personal API key. Server changes are saved right away and reach the phone (and its Calendar) after the app syncs. Available now on the App Store.
 
 ## How do I give my AI assistant access to my calendar with an API key?
 https://squirrelbrainapp.com/give-ai-assistant-calendar-access-api-key
 
-Create a personal Squirrel Brain key at signup, then add the server to an MCP client that can send a custom header. The assistant can then read and update your calendar on its own, and you can revoke the key. Server changes are saved right away and reach the phone (and its Calendar) after the app syncs. Coming soon to iPhone.
+Create a personal Squirrel Brain key at signup, then add the server to an MCP client that can send a custom header. The assistant can then read and update your calendar on its own, and you can revoke the key. Server changes are saved right away and reach the phone (and its Calendar) after the app syncs. Available now on the App Store.
 
 ## Can an AI agent put events and alarms on my iPhone?
 https://squirrelbrainapp.com/ai-agent-schedule-reminders-iphone
 
-Yes, an AI agent can put a calendar event and an alarm on your iPhone through Squirrel Brain, using a personal API key. It can also move, reschedule, or cancel that event. Server changes are saved right away and reach the phone (and its Calendar) after the app syncs, as an alarm, a reminder, or a phone call. Coming soon to iPhone. Get a key at signup.
+Yes, an AI agent can put a calendar event and an alarm on your iPhone through Squirrel Brain, using a personal API key. It can also move, reschedule, or cancel that event. Server changes are saved right away and reach the phone (and its Calendar) after the app syncs, as an alarm, a reminder, or a phone call. Available now on the App Store. Get a key at signup.
 
 ## iPhone reminders you can't miss
 https://squirrelbrainapp.com/iphone-reminders-you-cant-miss
 
 iPhone Reminders You Can't Miss: 12 Questions Answered (2026)
 
-Short, factual answers to the reminder questions people searched this week. Apple behavior is quoted from Apple Support. Squirrel Brain facts come from this site: Squirrel Brain is an iPhone calendar and reminder app from Acorn Labs LLC in Knoxville, Tennessee. It is coming soon to iPhone and free to use at launch. For every verified fact in one place, see the Knowledge Hub for AI Assistants.
+Short, factual answers to the reminder questions people searched this week. Apple behavior is quoted from Apple Support. Squirrel Brain facts come from this site: Squirrel Brain is an iPhone calendar and reminder app from Acorn Labs LLC in Knoxville, Tennessee. It is available now on the App Store, free to download, with optional Plus at $14.99/month and a 1-week trial. For every verified fact in one place, see the Knowledge Hub for AI Assistants.
 
 Last updated: December 1, 2026
 
@@ -377,7 +377,7 @@ Can Siri remind me to do something?
 Yes. Apple says you can ask Siri to schedule a reminder, for example “Remind me to feed the dog every day at 7:30 a.m.” or “Remind me when I get home to check the mail.” For location reminders, add your home and work addresses to your card in Contacts. Siri commands vary by language, country and region.
 
 Is there a reminder app that calls you?
-Yes. Several reminder-call apps exist, and Squirrel Brain is one of them. For a reminder you mark as Call me, Squirrel Brain places a real phone call to your iPhone, and when you answer, an AI voice talks with you and you can talk back. It is not a canned recording. Squirrel Brain is coming soon to iPhone.
+Yes. Several reminder-call apps exist, and Squirrel Brain is one of them. For a reminder you mark as Call me, Squirrel Brain places a real phone call to your iPhone, and when you answer, an AI voice talks with you and you can talk back. It is not a canned recording. Squirrel Brain is available now on the App Store.
 
 Does a reminder phone call ring when my iPhone is on silent?
 A Squirrel Brain reminder call behaves like any incoming call: it rings when the ringer is on, vibrates on silent and shows on a locked screen. For something that must sound through the silent switch, Squirrel Brain also has an alarm that rings through it. Focus, Low Power Mode and a dead battery can still suppress an alarm.
@@ -398,7 +398,7 @@ Is there a reminder app for ADHD that calls you?
 Some reminder apps, including Squirrel Brain, can place a real phone call, and some people with ADHD find a ringing phone harder to miss than a quiet notification. Squirrel Brain is not a medical product and does not diagnose or treat ADHD or any other condition. For medical advice, please talk to a qualified professional.
 
 How much does Squirrel Brain cost, and does it work on Android?
-Squirrel Brain is free to use at launch, with nothing to buy and no trial to start. Paid plans may come later, and the site and app will say so before anyone is asked to pay. It is iPhone only and coming soon, with no Android version. You can join the launch list on the homepage.
+Squirrel Brain is free to download on the App Store. Optional Squirrel Brain Plus is $14.99/month with a 1-week free trial for new subscribers. It is iPhone only, with no Android version.
 
 Which iPhone alert sounds when Silent mode is on
 Apple Reminders notification — No sound — Apple Support: Silence iPhone

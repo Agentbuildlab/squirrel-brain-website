@@ -159,7 +159,7 @@ export default function FinalCta() {
           animate={inView ? { opacity: 1 } : {}}
           transition={{ duration: 0.4, delay: 0.56 }}
         >
-          Free to use at launch · nothing to buy · iOS
+          Available now for iPhone
         </motion.p>
       </div>
     </section>

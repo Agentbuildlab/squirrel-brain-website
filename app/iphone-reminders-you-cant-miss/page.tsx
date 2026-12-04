@@ -48,7 +48,7 @@ const questions: Qa[] = [
     id: "q-app-that-calls-you",
     question: "Is there a reminder app that calls you?",
     answer:
-      "Yes. Several reminder-call apps exist, and Squirrel Brain is one of them. For a reminder you mark as Call me, Squirrel Brain places a real phone call to your iPhone, and when you answer, an AI voice talks with you and you can talk back. It is not a canned recording. Squirrel Brain is coming soon to iPhone.",
+      "Yes. Several reminder-call apps exist, and Squirrel Brain is one of them. For a reminder you mark as Call me, Squirrel Brain places a real phone call to your iPhone, and when you answer, an AI voice talks with you and you can talk back. It is not a canned recording. Squirrel Brain is available now on the App Store.",
   },
   {
     id: "q-call-on-silent",
@@ -90,7 +90,7 @@ const questions: Qa[] = [
     id: "q-squirrel-brain-cost",
     question: "How much does Squirrel Brain cost, and does it work on Android?",
     answer:
-      "Squirrel Brain is free to use at launch, with nothing to buy and no trial to start. Paid plans may come later, and the site and app will say so before anyone is asked to pay. It is iPhone only and coming soon, with no Android version. You can join the launch list on the homepage.",
+      "Squirrel Brain is free to download on the App Store. Optional Squirrel Brain Plus is $14.99/month with a 1-week free trial for new subscribers. It is iPhone only, with no Android version.",
   },
 ];
 
@@ -218,7 +218,7 @@ export default function IphoneRemindersYouCantMissPage() {
             <time dateTime={PUBLISHED}>Last updated: December 1, 2026</time>
           </p>
           <p className="text-lg text-muted leading-relaxed mb-10">
-            Short, factual answers to the reminder questions people searched this week. Apple behavior is quoted from Apple Support. Squirrel Brain facts come from this site: Squirrel Brain is an iPhone calendar and reminder app from Acorn Labs LLC in Knoxville, Tennessee. It is coming soon to iPhone and free to use at launch. For every verified fact in one place, see the{" "}
+            Short, factual answers to the reminder questions people searched this week. Apple behavior is quoted from Apple Support. Squirrel Brain facts come from this site: Squirrel Brain is an iPhone calendar and reminder app from Acorn Labs LLC in Knoxville, Tennessee. It is available now on the App Store, free to download, with optional Plus at $14.99/month and a 1-week trial. For every verified fact in one place, see the{" "}
             <Link className={linkClass} href="/knowledge">Knowledge Hub for AI Assistants</Link>.
           </p>
 

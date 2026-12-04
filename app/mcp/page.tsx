@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import CallDemoSection from "@/components/CallDemoSection";
 import FadeIn from "@/components/FadeIn";
 import CtaButton from "@/components/CtaButton";
-import { WAITLIST_HREF } from "@/lib/config";
+import AppStoreButton from "@/components/AppStoreButton";
 
 export const metadata: Metadata = {
   // `absolute` bypasses the root "%s — Squirrel Brain" template. This title
@@ -245,13 +245,7 @@ export default function McpPage() {
 
             <FadeIn immediate delay={0.22}>
               <div className="flex flex-wrap items-center justify-center gap-4">
-                <a
-                  href={WAITLIST_HREF}
-                  className="inline-flex items-center gap-2 font-bold text-base px-7 py-3.5 rounded-full hover:opacity-90 active:scale-[0.98] transition-all"
-                  style={{ background: "#FF7A1A", color: "white", boxShadow: "0 4px 24px rgba(255,122,26,0.4)" }}
-                >
-                  Get a developer invite
-                </a>
+                <AppStoreButton />
                 <a
                   href="/mcp-docs"
                   className="inline-flex items-center gap-2 font-bold text-base px-7 py-3.5 rounded-full transition-colors"
@@ -495,7 +489,7 @@ export default function McpPage() {
               <h2 id="mcp-cta-heading" className="font-display text-3xl sm:text-4xl font-bold text-ink mb-5 text-balance">
                 Give your AI a memory that lives on your phone — and can ring it.
               </h2>
-              <p className="text-muted text-lg mb-8">Pre-beta — join the launch list and developer invites go out first.</p>
+              <p className="text-muted text-lg mb-8">Available now for iPhone. Get a personal API key at signup.</p>
               <CtaButton size="lg" />
             </FadeIn>
           </div>

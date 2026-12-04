@@ -264,7 +264,7 @@ export default function LandingPage({ slug }: { slug: string }) {
                 Stop trying to remember it all
               </h2>
               <p className="text-muted text-lg mb-8">
-                Join the launch list — we&rsquo;ll email you the moment Squirrel Brain is ready.
+                Available now for iPhone.
               </p>
               <CtaButton size="lg" />
             </FadeIn>

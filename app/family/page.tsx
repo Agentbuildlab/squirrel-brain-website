@@ -299,7 +299,7 @@ export default function FamilyPage() {
               </p>
               <div className="mt-12 flex flex-col items-center gap-4">
                 <CtaButton size="lg" />
-                <p className="text-muted text-base">Join the launch list — be first when it opens.</p>
+                <p className="text-muted text-base">Available now for iPhone.</p>
               </div>
             </FadeIn>
           </div>
