@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createServer } from "node:http";
 import test from "node:test";
+import { gzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 import {
   EXACT_OAUTH_PATHS,
@@ -8,6 +11,7 @@ import {
   applyOauthProxyHeaders,
   consentUpstreamHeaders,
   filterClientResponseHeaders,
+  forwardProxyResponse,
   consentSecurityHeaders,
   headerRuleMatches,
   legacyAfterFilesRewrites,
@@ -18,6 +22,7 @@ import {
 } from "../lib/mcp-oauth.mjs";
 import {
   consentDetailsFromJson,
+  consentPostMayReturn,
   dashboardSignInUrl,
   isConsentRequestId,
   isLoginRequired,
@@ -94,7 +99,10 @@ test("proxy headers follow MCP_OAUTH_PROXY_SECRET and drop a caller marker", () 
     host: "localhost:3456",
   });
   const secret = "t".repeat(32);
-  const out = applyOauthProxyHeaders(incoming, secret, "203.0.113.50");
+  const offVercel = applyOauthProxyHeaders(incoming, secret, "203.0.113.50", false);
+  assert.equal(offVercel.get(OAUTH_PROXY_HEADER), secret);
+  assert.equal(offVercel.get("x-forwarded-for"), null);
+  const out = applyOauthProxyHeaders(incoming, secret, "203.0.113.50", true);
   assert.equal(out.get(OAUTH_PROXY_HEADER), secret);
   assert.equal(out.get("x-forwarded-for"), "203.0.113.50");
   assert.equal(out.get("authorization"), "Bearer token-a");
@@ -123,10 +131,18 @@ test("proxy headers follow MCP_OAUTH_PROXY_SECRET and drop a caller marker", () 
 
   const echoed = filterClientResponseHeaders(new Headers({
     "content-type": "application/json",
+    "content-encoding": "gzip",
+    "content-length": "12",
+    "transfer-encoding": "chunked",
+    "access-control-allow-origin": "*",
     "x-middleware-rewrite": "https://fn.example/mcp-server",
     "x-sb-oauth-proxy": secret,
   }));
   assert.equal(echoed.get("content-type"), "application/json");
+  assert.equal(echoed.get("content-encoding"), null);
+  assert.equal(echoed.get("content-length"), null);
+  assert.equal(echoed.get("transfer-encoding"), null);
+  assert.equal(echoed.get("access-control-allow-origin"), "*");
   assert.equal(echoed.get("x-middleware-rewrite"), null);
   assert.equal(echoed.get("x-sb-oauth-proxy"), null);
 
@@ -192,6 +208,12 @@ test("consent route is the only frame-ancestors target", () => {
   const route = readFileSync(new URL("../app/api/oauth/consent/route.ts", import.meta.url), "utf8");
   assert.match(route, /authorization: auth/);
   assert.match(route, /sessionAuthorization\(match\[1\]\)/);
+  assert.match(route, /consentPostMayReturn\(parsed, displayedHost\)/);
+  assert.match(route, /return forwardConsent\(upstream, host\)/);
+  assert.equal(consentPostMayReturn({ error: "invalid_request" }, ""), true);
+  assert.equal(consentPostMayReturn({ redirect_to: "https://chat.example/cb?code=1" }, "chat.example"), true);
+  assert.equal(consentPostMayReturn({ redirect_to: "https://evil.example/cb?code=1" }, "chat.example"), false);
+  assert.equal(consentPostMayReturn({ redirect_to: "https://chat.example/cb" }, ""), false);
   assert.equal(sessionAuthorization("supabase-access-token"), "Bearer supabase-access-token");
   assert.equal(sessionAuthorization(""), null);
   assert.equal(sessionAuthorization("has space"), null);
@@ -261,4 +283,117 @@ test("dashboard session reader ignores a missing token", () => {
   });
   assert.equal(readDashboardSession({ getItem: () => "not-json" }), null);
   assert.equal(readDashboardSession({ getItem: () => JSON.stringify({ email: "a@example.com" }) }), null);
+});
+
+function listen(server) {
+  server.listen(0, "127.0.0.1");
+  return once(server, "listening").then(() => {
+    const address = server.address();
+    return `http://127.0.0.1:${address.port}`;
+  });
+}
+
+test("a 302 Location reaches the client unchanged", async () => {
+  const location = "https://chat.example/cb?code=1";
+  const server = createServer((req, res) => {
+    res.writeHead(302, {
+      location,
+      "access-control-allow-origin": "*",
+      "content-encoding": "gzip",
+      "content-length": "5",
+    });
+    res.end();
+  });
+  const url = await listen(server);
+  try {
+    const upstream = await fetch(url, { redirect: "manual" });
+    const forwarded = forwardProxyResponse(upstream);
+    assert.equal(forwarded.status, 302);
+    assert.equal(forwarded.headers.get("location"), location);
+    assert.equal(forwarded.headers.get("access-control-allow-origin"), "*");
+    assert.equal(forwarded.headers.get("content-encoding"), null);
+    assert.equal(forwarded.headers.get("content-length"), null);
+    const proxySource = readFileSync(new URL("../proxy.ts", import.meta.url), "utf8");
+    assert.match(proxySource, /redirect:\s*"manual"/);
+    assert.equal(proxySource.includes("NextResponse.rewrite"), false);
+    const verify = readFileSync(new URL("../scripts/verify-g2.sh", import.meta.url), "utf8");
+    assert.match(verify, /this script cannot print the IP the function stored/);
+    assert.match(verify, /MCP SSE streamed through the fetch proxy/);
+    assert.match(verify, /redirect Location reached the client unchanged/);
+  } finally {
+    server.close();
+  }
+});
+
+test("a gzip upstream is decoded and the decoded length is not advertised", async () => {
+  const plain = '{"ok":true,"stream":1}';
+  const packed = gzipSync(Buffer.from(plain));
+  const server = createServer((req, res) => {
+    res.writeHead(200, {
+      "content-type": "application/json",
+      "content-encoding": "gzip",
+      "content-length": String(packed.length),
+      "access-control-allow-origin": "*",
+      "x-middleware-rewrite": "https://fn.example/mcp-server",
+    });
+    res.end(packed);
+  });
+  const url = await listen(server);
+  try {
+    const upstream = await fetch(url);
+    const forwarded = forwardProxyResponse(upstream);
+    const body = await new Response(forwarded.body).text();
+    assert.equal(body, plain);
+    assert.equal(body.length === packed.length, false);
+    assert.equal(forwarded.headers.get("content-type"), "application/json");
+    assert.equal(forwarded.headers.get("content-encoding"), null);
+    assert.equal(forwarded.headers.get("content-length"), null);
+    assert.equal(forwarded.headers.get("transfer-encoding"), null);
+    assert.equal(forwarded.headers.get("access-control-allow-origin"), "*");
+    assert.equal(forwarded.headers.get("x-middleware-rewrite"), null);
+  } finally {
+    server.close();
+  }
+});
+
+test("an SSE upstream streams the first event before the server finishes", async () => {
+  let releaseSecond = () => {};
+  const second = new Promise((resolve) => {
+    releaseSecond = resolve;
+  });
+  const server = createServer((req, res) => {
+    res.writeHead(200, {
+      "content-type": "text/event-stream",
+      "access-control-allow-origin": "*",
+      "cache-control": "no-cache",
+    });
+    res.write("data: one\n\n");
+    second.then(() => {
+      res.end("data: two\n\n");
+    });
+  });
+  const url = await listen(server);
+  try {
+    const upstream = await fetch(url, { headers: { accept: "text/event-stream" } });
+    const forwarded = forwardProxyResponse(upstream);
+    assert.equal(forwarded.headers.get("content-type"), "text/event-stream");
+    const reader = forwarded.body.getReader();
+    const first = await Promise.race([
+      reader.read(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("first SSE event was buffered")), 1000)),
+    ]);
+    assert.equal(first.done, false);
+    assert.match(Buffer.from(first.value).toString(), /data: one/);
+    releaseSecond();
+    let rest = "";
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      rest += Buffer.from(chunk.value).toString();
+    }
+    assert.match(rest, /data: two/);
+  } finally {
+    releaseSecond();
+    server.close();
+  }
 });

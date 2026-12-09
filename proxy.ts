@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   EXACT_OAUTH_PATHS,
   applyOauthProxyHeaders,
-  filterClientResponseHeaders,
+  forwardProxyResponse,
   shouldProxyMcp,
   upstreamForPath,
 } from "./lib/mcp-oauth.mjs";
@@ -23,12 +23,13 @@ export async function proxy(request: NextRequest) {
   if (!upstream) return NextResponse.next();
   const dest = new URL(upstream);
   dest.search = request.nextUrl.search;
-  const requestIp = (request as NextRequest & { ip?: string }).ip ?? "";
+  const runningOnVercel = onVercel();
+  const requestIp = runningOnVercel ? (request as NextRequest & { ip?: string }).ip ?? "" : "";
   const headers = applyOauthProxyHeaders(
     request.headers,
     process.env.MCP_OAUTH_PROXY_SECRET,
     requestIp,
-    onVercel(),
+    runningOnVercel,
   );
   const init: RequestInit & { duplex?: "half" } = {
     method: request.method,
@@ -41,10 +42,11 @@ export async function proxy(request: NextRequest) {
   }
   try {
     const upstreamResponse = await fetch(dest, init);
-    return new NextResponse(upstreamResponse.body, {
-      status: upstreamResponse.status,
-      statusText: upstreamResponse.statusText,
-      headers: filterClientResponseHeaders(upstreamResponse.headers),
+    const forwarded = forwardProxyResponse(upstreamResponse);
+    return new NextResponse(forwarded.body, {
+      status: forwarded.status,
+      statusText: forwarded.statusText,
+      headers: forwarded.headers,
     });
   } catch {
     return NextResponse.json({ error: "server_error" }, { status: 502, headers: { "cache-control": "no-store" } });
