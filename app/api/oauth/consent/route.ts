@@ -62,6 +62,7 @@ async function confirmedRedirectHost(req: NextRequest, auth: string, requestId: 
   url.searchParams.set("request_id", requestId);
   const lookup = await fetchUpstream(url, {
     method: "GET",
+    redirect: "manual",
     headers: upstreamHeaders(req, { authorization: auth, accept: "application/json" }),
     cache: "no-store",
   });
@@ -84,6 +85,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   try {
     const upstream = await fetchUpstream(url, {
       method: "GET",
+      redirect: "manual",
       headers: upstreamHeaders(req, { authorization: auth, accept: "application/json" }),
       cache: "no-store",
     });
@@ -127,6 +129,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   try {
     const upstream = await fetchUpstream(MCP_CONSENT_UPSTREAM, {
       method: "POST",
+      redirect: "manual",
       headers: upstreamHeaders(req, {
         authorization: auth,
         accept: "application/json",

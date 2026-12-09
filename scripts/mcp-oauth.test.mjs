@@ -489,3 +489,62 @@ test("upstream headers time out with a clean 504 and an SSE body stays open", as
   assert.match(proxySource, /error: "gateway_timeout"/);
   assert.equal(proxySource.includes("geczbtsjfbvfukdzdemr"), false);
 });
+
+test("an aborted caller closes the upstream and is not a gateway timeout", async () => {
+  let closed = false;
+  let arrived = () => {};
+  const arrivedPromise = new Promise((resolve) => {
+    arrived = resolve;
+  });
+  const hung = createServer((req) => {
+    req.on("close", () => {
+      closed = true;
+    });
+    arrived();
+  });
+  const hungUrl = await listen(hung);
+  const caller = new AbortController();
+  try {
+    const pending = fetchUpstream(hungUrl, { method: "GET", signal: caller.signal }, 5000);
+    await arrivedPromise;
+    caller.abort();
+    await assert.rejects(pending, (error) => {
+      assert.equal(isGatewayTimeout(error), false);
+      assert.equal(error.name, "AbortError");
+      return true;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal(closed, true);
+  } finally {
+    hung.close();
+  }
+
+  let streamClosed = false;
+  const server = createServer((req, res) => {
+    req.on("close", () => {
+      streamClosed = true;
+    });
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    res.write("data: one\n\n");
+  });
+  const url = await listen(server);
+  const streamCaller = new AbortController();
+  try {
+    const response = await fetchUpstream(url, { signal: streamCaller.signal }, 5000);
+    const reader = response.body.getReader();
+    const first = await reader.read();
+    assert.match(Buffer.from(first.value).toString(), /data: one/);
+    streamCaller.abort();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.equal(streamClosed, true);
+    await reader.cancel().catch(() => {});
+  } finally {
+    server.close();
+  }
+
+  const proxySource = readFileSync(new URL("../proxy.ts", import.meta.url), "utf8");
+  assert.match(proxySource, /signal: request\.signal/);
+  const route = readFileSync(new URL("../app/api/oauth/consent/route.ts", import.meta.url), "utf8");
+  assert.equal(route.split("fetchUpstream(").length - 1, 3);
+  assert.equal((route.match(/redirect: "manual"/g) ?? []).length, 3);
+});
