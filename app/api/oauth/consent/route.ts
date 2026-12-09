@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { consentUpstreamHeaders } from "@/lib/mcp-oauth.mjs";
 import { isConsentRequestId, MCP_CONSENT_UPSTREAM, sessionAuthorization } from "@/lib/oauth-consent.mjs";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +29,17 @@ async function forward(upstream: Response): Promise<Response> {
 // GET is the non-consuming request-details lookup. The merged handler does not
 // implement it yet and returns 405 without burning the grant. POST with
 // approve other than true is a deny, so this route never forwards a lookup as POST.
-export async function GET(req: Request): Promise<Response> {
+function upstreamHeaders(req: NextRequest, extras: Record<string, string>): Headers {
+  const requestIp = (req as NextRequest & { ip?: string }).ip ?? "";
+  return consentUpstreamHeaders(
+    (name: string) => req.headers.get(name),
+    process.env.MCP_OAUTH_PROXY_SECRET,
+    requestIp,
+    extras,
+  );
+}
+
+export async function GET(req: NextRequest): Promise<Response> {
   const auth = bearer(req);
   if (!auth) return json(401, { error: "login_required" });
   const requestId = new URL(req.url).searchParams.get("request_id") ?? "";
@@ -37,7 +49,7 @@ export async function GET(req: Request): Promise<Response> {
   try {
     const upstream = await fetch(url, {
       method: "GET",
-      headers: { authorization: auth, accept: "application/json" },
+      headers: upstreamHeaders(req, { authorization: auth, accept: "application/json" }),
       cache: "no-store",
     });
     return forward(upstream);
@@ -46,7 +58,7 @@ export async function GET(req: Request): Promise<Response> {
   }
 }
 
-export async function POST(req: Request): Promise<Response> {
+export async function POST(req: NextRequest): Promise<Response> {
   const auth = bearer(req);
   if (!auth) return json(401, { error: "login_required" });
   const text = await req.text();
@@ -63,11 +75,11 @@ export async function POST(req: Request): Promise<Response> {
   try {
     const upstream = await fetch(MCP_CONSENT_UPSTREAM, {
       method: "POST",
-      headers: {
+      headers: upstreamHeaders(req, {
         authorization: auth,
         accept: "application/json",
         "content-type": "application/json",
-      },
+      }),
       body: JSON.stringify({ request_id: body.request_id, approve: body.approve }),
       cache: "no-store",
     });

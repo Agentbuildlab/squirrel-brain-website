@@ -261,7 +261,7 @@ function ConsentCard({
       {email ? <p className="mt-3 text-sm text-muted">Signed in as {email}</p> : null}
       <div className="mt-8 rounded-3xl border border-border bg-card p-6">
         <p className="text-sm text-muted">
-          Name the app gave itself: {clientName ?? "Not available"}. That name is chosen by the app, so the site above is what this approval returns to.
+          Self-declared name: {clientName ?? "Not available"}. The app chooses this name. The site in the heading is where this approval returns.
         </p>
         {redirectUri ? <p className="mt-2 break-all text-sm text-muted">{redirectUri}</p> : null}
         {detailNote ? <p className="mt-4 text-sm text-muted">{detailNote}</p> : null}

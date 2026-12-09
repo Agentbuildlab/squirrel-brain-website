@@ -6,6 +6,7 @@ import {
   MCP_FUNCTION_BASE,
   OAUTH_PROXY_HEADER,
   applyOauthProxyHeaders,
+  consentUpstreamHeaders,
   consentSecurityHeaders,
   headerRuleMatches,
   legacyAfterFilesRewrites,
@@ -89,7 +90,7 @@ test("proxy headers follow MCP_OAUTH_PROXY_SECRET and drop a caller marker", () 
     authorization: "Bearer token-a",
     host: "localhost:3456",
   });
-  const secret = "test-proxy-secret";
+  const secret = "t".repeat(32);
   const out = applyOauthProxyHeaders(incoming, secret, "203.0.113.50");
   assert.equal(out.get(OAUTH_PROXY_HEADER), secret);
   assert.equal(out.get("x-forwarded-for"), "203.0.113.50");
@@ -111,11 +112,32 @@ test("proxy headers follow MCP_OAUTH_PROXY_SECRET and drop a caller marker", () 
   const unset = applyOauthProxyHeaders(incoming, undefined, "203.0.113.50");
   assert.equal(unset.get(OAUTH_PROXY_HEADER), null);
   assert.equal(unset.get("x-forwarded-for"), null);
-  for (const blank of ["", "   "]) {
+  for (const blank of ["", "   ", "t".repeat(31)]) {
     const cleared = applyOauthProxyHeaders(incoming, blank, "203.0.113.50");
     assert.equal(cleared.get(OAUTH_PROXY_HEADER), null, JSON.stringify(blank));
     assert.equal(cleared.get("x-forwarded-for"), null, JSON.stringify(blank));
   }
+});
+
+test("consent upstream ignores a caller XFF and marker", () => {
+  const secret = "c".repeat(32);
+  const headers = consentUpstreamHeaders(
+    (name) => ({
+      "x-real-ip": "203.0.113.9",
+      "x-forwarded-for": "1.1.1.1",
+      "x-sb-oauth-proxy": "caller",
+    })[name] ?? null,
+    secret,
+    "",
+    { authorization: "Bearer supabase-access-token" },
+  );
+  assert.equal(headers.get("x-sb-oauth-proxy"), secret);
+  assert.equal(headers.get("x-forwarded-for"), "203.0.113.9");
+  assert.equal(headers.get("authorization"), "Bearer supabase-access-token");
+  const quiet = consentUpstreamHeaders(() => "1.1.1.1", "short", "", { authorization: "Bearer supabase-access-token" });
+  assert.equal(quiet.get("x-sb-oauth-proxy"), null);
+  assert.equal(quiet.get("x-forwarded-for"), null);
+  assert.equal(quiet.get("authorization"), "Bearer supabase-access-token");
 });
 
 test("keeps the existing redirects and static rewrites", () => {
@@ -142,6 +164,8 @@ test("consent route is the only frame-ancestors target", () => {
   const hostHeading = headings.find((heading) => heading.includes("redirectHost"));
   assert.ok(hostHeading);
   assert.equal(headings.some((heading) => heading.includes("clientName")), false);
+  assert.match(screen, /Self-declared name/);
+  assert.match(screen, /\/api\/oauth\/consent\?request_id=/);
   assert.match(screen, /sessionAuthorization\(session\.access_token\)/);
   const route = readFileSync(new URL("../app/api/oauth/consent/route.ts", import.meta.url), "utf8");
   assert.match(route, /authorization: auth/);

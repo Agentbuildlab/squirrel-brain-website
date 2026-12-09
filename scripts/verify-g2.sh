@@ -38,6 +38,18 @@ header_value() {
 }
 
 echo "verify-g2 $BASE"
+echo "note: x-sb-oauth-proxy is not echoed; this script checks routing. A caller-supplied marker must not change the response into site HTML."
+
+forge_status="$(fetch forge "$BASE/authorize" -H "x-sb-oauth-proxy: forged-marker" -H "x-forwarded-for: 1.2.3.4")"
+forge_type="$(header_value "$tmpdir/forge.headers" content-type)"
+if ! grep -q 'forged-marker' "$tmpdir/forge.body" \
+  && ! grep -qi '<html' "$tmpdir/forge.body" \
+  && { [ "$forge_status" = "405" ] || printf '%s' "$forge_type" | grep -qi 'application/json'; }; then
+  ok "caller-supplied x-sb-oauth-proxy and x-forwarded-for are not reflected on /authorize (status $forge_status)"
+else
+  bad "forged proxy headers changed /authorize (status $forge_status, type ${forge_type:-none})"
+  echo "    body: $(head -c 220 "$tmpdir/forge.body" | tr '\n' ' ')"
+fi
 
 for path in \
   /.well-known/oauth-protected-resource \
