@@ -95,22 +95,27 @@ test("proxy headers follow MCP_OAUTH_PROXY_SECRET and drop a caller marker", () 
   assert.equal(out.get("x-forwarded-for"), "203.0.113.50");
   assert.equal(out.get("authorization"), "Bearer token-a");
   assert.equal(out.get("host"), null);
-  assert.equal(out.get(OAUTH_PROXY_HEADER) === "squirrelbrainapp.com", false);
 
-  const fromVercel = applyOauthProxyHeaders(incoming, secret, "");
-  assert.equal(fromVercel.get("x-forwarded-for"), "198.51.100.20");
+  const fromRealIp = applyOauthProxyHeaders(incoming, secret, "");
+  assert.equal(fromRealIp.get("x-forwarded-for"), "203.0.113.9");
 
-  const leftmost = new Headers({ "x-forwarded-for": "203.0.113.8, 10.0.0.2", "x-sb-oauth-proxy": "caller" });
-  const forwarded = applyOauthProxyHeaders(leftmost, secret, "");
-  assert.equal(forwarded.get(OAUTH_PROXY_HEADER), secret);
-  assert.equal(forwarded.get("x-forwarded-for"), "203.0.113.8");
+  const spoofedForward = new Headers({
+    "x-forwarded-for": "203.0.113.8, 10.0.0.2",
+    "x-sb-oauth-proxy": "caller",
+    "x-vercel-forwarded-for": "198.51.100.20",
+  });
+  const ignored = applyOauthProxyHeaders(spoofedForward, secret, "");
+  assert.equal(ignored.get(OAUTH_PROXY_HEADER), secret);
+  assert.equal(ignored.get("x-forwarded-for"), null);
 
   const unset = applyOauthProxyHeaders(incoming, undefined, "203.0.113.50");
   assert.equal(unset.get(OAUTH_PROXY_HEADER), null);
   assert.equal(unset.get("x-forwarded-for"), null);
-  const blank = applyOauthProxyHeaders(incoming, "   ", "203.0.113.50");
-  assert.equal(blank.get(OAUTH_PROXY_HEADER), null);
-  assert.equal(blank.get("x-forwarded-for"), null);
+  for (const blank of ["", "   "]) {
+    const cleared = applyOauthProxyHeaders(incoming, blank, "203.0.113.50");
+    assert.equal(cleared.get(OAUTH_PROXY_HEADER), null, JSON.stringify(blank));
+    assert.equal(cleared.get("x-forwarded-for"), null, JSON.stringify(blank));
+  }
 });
 
 test("keeps the existing redirects and static rewrites", () => {
