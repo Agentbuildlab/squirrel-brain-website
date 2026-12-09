@@ -17,6 +17,10 @@ case "$BASE" in
 esac
 
 ORIGIN="https://squirrelbrainapp.com"
+expect_deployed=0
+if [ "${EXPECT_DEPLOYED:-}" = "1" ]; then
+  expect_deployed=1
+fi
 fail=0
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
@@ -88,35 +92,45 @@ sse_status="$(fetch sse -N -X POST "$BASE/mcp" \
   -H "content-type: application/json" \
   --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}')"
 sse_type="$(header_value "$tmpdir/sse.headers" content-type)"
-if encoding_ok sse && ! grep -qi '<html' "$tmpdir/sse.body"; then
-  if printf '%s' "$sse_type" | grep -qi 'text/event-stream' \
-    && grep -Eq '^(data:|event:|:)' "$tmpdir/sse.body"; then
-    ok "MCP SSE streamed through the fetch proxy (status $sse_status)"
-  elif printf '%s' "$sse_type" | grep -qi 'application/json'; then
-    ok "POST /mcp Accept: text/event-stream was proxied without an encoding mismatch (status $sse_status, function returned JSON)"
-  else
-    bad "SSE proxy response was not an event stream or function JSON (status $sse_status, type ${sse_type:-none})"
-    echo "    body: $(head -c 220 "$tmpdir/sse.body" | tr '\n' ' ')"
-  fi
+if encoding_ok sse && ! grep -qi '<html' "$tmpdir/sse.body" \
+  && printf '%s' "$sse_type" | grep -qi 'text/event-stream' \
+  && grep -Eq '^(data:|event:|:)' "$tmpdir/sse.body"; then
+  ok "MCP SSE streamed through the fetch proxy (status $sse_status)"
+elif [ "$expect_deployed" = "1" ]; then
+  bad "EXPECT_DEPLOYED=1 requires content-type text/event-stream (status $sse_status, type ${sse_type:-none})"
+  echo "    body: $(head -c 220 "$tmpdir/sse.body" | tr '\n' ' ')"
+elif encoding_ok sse && ! grep -qi '<html' "$tmpdir/sse.body" \
+  && printf '%s' "$sse_type" | grep -qi 'application/json'; then
+  echo "note: POST /mcp Accept: text/event-stream returned JSON (status $sse_status). EXPECT_DEPLOYED=1 requires content-type text/event-stream and does not pass this."
 else
   bad "SSE proxy response had an encoding mismatch or was site HTML (status $sse_status, type ${sse_type:-none})"
   echo "    body: $(head -c 220 "$tmpdir/sse.body" | tr '\n' ' ')"
 fi
 
-redir_status="$(fetch redir -H "Accept-Encoding: identity" "$BASE/authorize")"
-redir_loc="$(header_value "$tmpdir/redir.headers" location)"
-if [ "$redir_status" = "301" ] || [ "$redir_status" = "302" ] || [ "$redir_status" = "303" ] || [ "$redir_status" = "307" ] || [ "$redir_status" = "308" ]; then
-  if [ -n "$redir_loc" ] && ! grep -qi '<html' "$tmpdir/redir.body" && ! grep -q 'Connection request' "$tmpdir/redir.body"; then
-    ok "redirect Location reached the client unchanged ($redir_status $redir_loc)"
+authorize_url="$BASE/authorize"
+if [ "$expect_deployed" = "1" ]; then
+  if [ -z "${G2_AUTHORIZE_QUERY:-}" ]; then
+    bad "EXPECT_DEPLOYED=1 requires G2_AUTHORIZE_QUERY, a registered /authorize query that returns 3xx"
+    authorize_url=""
   else
-    bad "redirect was followed or Location was dropped (status $redir_status, location ${redir_loc:-none})"
-    echo "    body: $(head -c 220 "$tmpdir/redir.body" | tr '\n' ' ')"
+    authorize_url="$BASE/authorize?${G2_AUTHORIZE_QUERY}"
   fi
-elif [ -z "$redir_loc" ] && ! grep -qi '<html' "$tmpdir/redir.body"; then
-  ok "GET /authorize was not followed into another page (status $redir_status, no Location)"
-else
-  bad "GET /authorize looks like a followed redirect (status $redir_status, location ${redir_loc:-none})"
-  echo "    body: $(head -c 220 "$tmpdir/redir.body" | tr '\n' ' ')"
+fi
+if [ -n "$authorize_url" ]; then
+  redir_status="$(fetch redir -H "Accept-Encoding: identity" "$authorize_url")"
+  redir_loc="$(header_value "$tmpdir/redir.headers" location)"
+  if { [ "$redir_status" = "301" ] || [ "$redir_status" = "302" ] || [ "$redir_status" = "303" ] || [ "$redir_status" = "307" ] || [ "$redir_status" = "308" ]; } \
+    && [ -n "$redir_loc" ] && ! grep -qi '<html' "$tmpdir/redir.body" && ! grep -q 'Connection request' "$tmpdir/redir.body"; then
+    ok "redirect Location reached the client unchanged ($redir_status $redir_loc)"
+  elif grep -qi '<html' "$tmpdir/redir.body" || grep -q 'Connection request' "$tmpdir/redir.body"; then
+    bad "redirect was followed (status $redir_status, location ${redir_loc:-none})"
+    echo "    body: $(head -c 220 "$tmpdir/redir.body" | tr '\n' ' ')"
+  elif [ "$expect_deployed" = "1" ]; then
+    bad "EXPECT_DEPLOYED=1 requires a 3xx Location from /authorize (status $redir_status, location ${redir_loc:-none})"
+    echo "    body: $(head -c 220 "$tmpdir/redir.body" | tr '\n' ' ')"
+  else
+    echo "note: 3xx Location check did not pass on status $redir_status. Set EXPECT_DEPLOYED=1 and G2_AUTHORIZE_QUERY to require a real 3xx."
+  fi
 fi
 
 cors_status="$(fetch cors -X OPTIONS "$BASE/mcp" \

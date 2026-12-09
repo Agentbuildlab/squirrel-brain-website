@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { consentUpstreamHeaders } from "@/lib/mcp-oauth.mjs";
-import { consentPostMayReturn, isConsentRequestId, isValidRedirectHost, MCP_CONSENT_UPSTREAM, sessionAuthorization } from "@/lib/oauth-consent.mjs";
+import { consentPostMayReturn, consentUpstreamAction, isConsentRequestId, isValidRedirectHost, MCP_CONSENT_UPSTREAM, sessionAuthorization } from "@/lib/oauth-consent.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -108,8 +108,16 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (typeof requestId !== "string" || !isConsentRequestId(requestId) || typeof body.approve !== "boolean") {
     return json(400, { error: "invalid_request" });
   }
-  const host = await confirmedRedirectHost(req, auth, requestId);
-  if (body.approve === true && !isValidRedirectHost(host)) return json(400, { error: "invalid_redirect_host" });
+  // Deny does not look up redirect_host. The function's access_denied
+  // redirect_to is the stored client redirect, and it has to reach the browser
+  // even when the details GET failed or returned an empty host.
+  let host = "";
+  if (body.approve === true) {
+    host = await confirmedRedirectHost(req, auth, requestId);
+    if (consentUpstreamAction(true, { ok: isValidRedirectHost(host), host }, null) === "reject") {
+      return json(400, { error: "invalid_redirect_host" });
+    }
+  }
   try {
     const upstream = await fetch(MCP_CONSENT_UPSTREAM, {
       method: "POST",
@@ -121,7 +129,8 @@ export async function POST(req: NextRequest): Promise<Response> {
       body: JSON.stringify({ request_id: body.request_id, approve: body.approve }),
       cache: "no-store",
     });
-    return forwardConsent(upstream, host);
+    if (body.approve === true) return forwardConsent(upstream, host);
+    return forward(upstream);
   } catch {
     return json(502, { error: "server_error" });
   }

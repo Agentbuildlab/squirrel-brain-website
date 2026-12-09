@@ -23,6 +23,7 @@ import {
 import {
   consentDetailsFromJson,
   consentPostMayReturn,
+  consentUpstreamAction,
   dashboardSignInUrl,
   isConsentRequestId,
   isLoginRequired,
@@ -134,6 +135,12 @@ test("proxy headers follow MCP_OAUTH_PROXY_SECRET and drop a caller marker", () 
     "content-encoding": "gzip",
     "content-length": "12",
     "transfer-encoding": "chunked",
+    connection: "close",
+    "keep-alive": "timeout=5",
+    "proxy-connection": "keep-alive",
+    upgrade: "websocket",
+    te: "trailers",
+    trailer: "Expires",
     "access-control-allow-origin": "*",
     "x-middleware-rewrite": "https://fn.example/mcp-server",
     "x-sb-oauth-proxy": secret,
@@ -142,6 +149,12 @@ test("proxy headers follow MCP_OAUTH_PROXY_SECRET and drop a caller marker", () 
   assert.equal(echoed.get("content-encoding"), null);
   assert.equal(echoed.get("content-length"), null);
   assert.equal(echoed.get("transfer-encoding"), null);
+  assert.equal(echoed.get("connection"), null);
+  assert.equal(echoed.get("keep-alive"), null);
+  assert.equal(echoed.get("proxy-connection"), null);
+  assert.equal(echoed.get("upgrade"), null);
+  assert.equal(echoed.get("te"), null);
+  assert.equal(echoed.get("trailer"), null);
   assert.equal(echoed.get("access-control-allow-origin"), "*");
   assert.equal(echoed.get("x-middleware-rewrite"), null);
   assert.equal(echoed.get("x-sb-oauth-proxy"), null);
@@ -209,7 +222,19 @@ test("consent route is the only frame-ancestors target", () => {
   assert.match(route, /authorization: auth/);
   assert.match(route, /sessionAuthorization\(match\[1\]\)/);
   assert.match(route, /consentPostMayReturn\(parsed, displayedHost\)/);
-  assert.match(route, /return forwardConsent\(upstream, host\)/);
+  assert.match(route, /if \(body\.approve === true\) return forwardConsent\(upstream, host\)/);
+  assert.match(route, /return forward\(upstream\)/);
+  const post = route.slice(route.indexOf("export async function POST"));
+  const gate = post.indexOf("if (body.approve === true)");
+  const lookup = post.indexOf("confirmedRedirectHost(req");
+  assert.ok(gate >= 0 && lookup > gate);
+  const denied = { redirect_to: "https://chat.example/cb?error=access_denied&state=s" };
+  assert.equal(consentUpstreamAction(false, { ok: false, host: "" }, denied), "forward");
+  assert.equal(consentUpstreamAction(false, { ok: true, host: "" }, denied), "forward");
+  assert.equal(consentUpstreamAction(true, { ok: false, host: "" }, denied), "reject");
+  assert.equal(consentUpstreamAction(true, { ok: true, host: "" }, denied), "reject");
+  assert.equal(consentUpstreamAction(true, { ok: true, host: "chat.example" }, { redirect_to: "https://chat.example/cb?code=1" }), "forward");
+  assert.equal(consentUpstreamAction(true, { ok: true, host: "chat.example" }, { redirect_to: "https://evil.example/cb?code=1" }), "reject");
   assert.equal(consentPostMayReturn({ error: "invalid_request" }, ""), true);
   assert.equal(consentPostMayReturn({ redirect_to: "https://chat.example/cb?code=1" }, "chat.example"), true);
   assert.equal(consentPostMayReturn({ redirect_to: "https://evil.example/cb?code=1" }, "chat.example"), false);
@@ -225,6 +250,7 @@ test("consent route is the only frame-ancestors target", () => {
   assert.equal(redirectToMatchesDisplayedHost("https://chat.example/cb", null), false);
   assert.match(screen, /disabled=\{busy \|\| Boolean\(detailNote\) \|\| !isValidRedirectHost\(redirectHost\)\}/);
   assert.match(screen, /redirectToMatchesDisplayedHost\(redirectTo, phase\.redirectHost\)/);
+  assert.match(screen, /allowed = approve \? redirectToMatchesDisplayedHost\(redirectTo, phase\.redirectHost\) : true/);
 });
 
 test("consent return path rejects open redirects", () => {
@@ -319,7 +345,10 @@ test("a 302 Location reaches the client unchanged", async () => {
     const verify = readFileSync(new URL("../scripts/verify-g2.sh", import.meta.url), "utf8");
     assert.match(verify, /this script cannot print the IP the function stored/);
     assert.match(verify, /MCP SSE streamed through the fetch proxy/);
+    assert.match(verify, /EXPECT_DEPLOYED=1 requires content-type text\/event-stream/);
     assert.match(verify, /redirect Location reached the client unchanged/);
+    assert.match(verify, /G2_AUTHORIZE_QUERY/);
+    assert.match(verify, /3xx Location check did not pass on status/);
   } finally {
     server.close();
   }

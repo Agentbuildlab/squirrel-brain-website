@@ -152,8 +152,15 @@ export default function ConsentScreen() {
         return;
       }
       const redirectTo = body.redirect_to;
-      if (typeof redirectTo !== "string" || !isSafeOAuthRedirect(redirectTo) || !redirectToMatchesDisplayedHost(redirectTo, phase.redirectHost)) {
-        const message = typeof redirectTo === "string" && isSafeOAuthRedirect(redirectTo)
+      const safe = typeof redirectTo === "string" && isSafeOAuthRedirect(redirectTo);
+      // Deny follows the function's access_denied redirect without comparing hosts.
+      // Approve still has to match the site shown above.
+      let allowed = false;
+      if (typeof redirectTo === "string" && isSafeOAuthRedirect(redirectTo)) {
+        allowed = approve ? redirectToMatchesDisplayedHost(redirectTo, phase.redirectHost) : true;
+      }
+      if (!allowed || typeof redirectTo !== "string") {
+        const message = approve && safe
           ? "The return site does not match the site shown above."
           : typeof body.error === "string" ? body.error : "The approval service did not return a redirect.";
         setError(message);
