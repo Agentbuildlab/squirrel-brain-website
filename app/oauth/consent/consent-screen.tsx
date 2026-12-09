@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import {
   DASHBOARD_SESSION_KEY,
-  SUPABASE_ANON_KEY,
-  SUPABASE_URL,
   consentDetailsFromJson,
   dashboardSignInUrl,
   isConsentRequestId,
@@ -28,29 +26,6 @@ type Phase =
       detailNote: string | null;
     }
   | { kind: "submitting"; session: Session; clientName: string | null; redirectHost: string | null; redirectUri: string | null };
-
-async function refreshSession(session: Session): Promise<Session | null> {
-  if (!session.refresh_token) return null;
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
-    method: "POST",
-    headers: { apikey: SUPABASE_ANON_KEY, "content-type": "application/json" },
-    body: JSON.stringify({ refresh_token: session.refresh_token }),
-  });
-  if (!res.ok) return null;
-  const data = (await res.json()) as {
-    access_token?: string;
-    refresh_token?: string;
-    user?: { email?: string };
-  };
-  if (!data.access_token || !data.refresh_token) return null;
-  const next: Session = {
-    access_token: data.access_token,
-    refresh_token: data.refresh_token,
-    email: data.user?.email || session.email,
-  };
-  localStorage.setItem(DASHBOARD_SESSION_KEY, JSON.stringify(next));
-  return next;
-}
 
 type JsonBody = Record<string, unknown>;
 
@@ -76,14 +51,19 @@ async function authorized(
   const headers = new Headers(init.headers);
   headers.set("authorization", `Bearer ${session.access_token}`);
   let res = await fetch(path, { ...init, headers });
-  let body = await readBody(res);
-  if (!isLoginRequired(body)) return { body, status: res.status, session };
-  const refreshed = await refreshSession(session);
-  if (!refreshed) return { body, status: res.status, session };
-  headers.set("authorization", `Bearer ${refreshed.access_token}`);
-  res = await fetch(path, { ...init, headers });
-  body = await readBody(res);
-  return { body, status: res.status, session: refreshed };
+  const body = await readBody(res);
+  return { body, status: res.status, session };
+}
+
+// Dashboard refreshes the session (it already has the anon key) and comes back
+// with oauth_refreshed=1. A second login_required after that clears the session
+// so the two pages cannot bounce forever.
+function sendToSignIn() {
+  const here = new URL(window.location.href);
+  const alreadyTried = here.searchParams.get("oauth_refreshed") === "1";
+  if (alreadyTried) localStorage.removeItem(DASHBOARD_SESSION_KEY);
+  here.searchParams.delete("oauth_refreshed");
+  window.location.replace(dashboardSignInUrl(here.pathname + here.search));
 }
 
 export default function ConsentScreen() {
@@ -112,9 +92,7 @@ export default function ConsentScreen() {
       );
       if (cancelled) return;
       if (isLoginRequired(body)) {
-        localStorage.removeItem(DASHBOARD_SESSION_KEY);
-        setPhase({ kind: "redirecting" });
-        window.location.replace(dashboardSignInUrl(window.location.pathname + window.location.search));
+        sendToSignIn();
         return;
       }
       const details = consentDetailsFromJson(body);
@@ -164,8 +142,7 @@ export default function ConsentScreen() {
         body: JSON.stringify({ request_id: requestId, approve }),
       });
       if (isLoginRequired(body)) {
-        localStorage.removeItem(DASHBOARD_SESSION_KEY);
-        window.location.replace(dashboardSignInUrl(window.location.pathname + window.location.search));
+        sendToSignIn();
         return;
       }
       const redirectTo = body.redirect_to;
