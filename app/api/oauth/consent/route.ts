@@ -1,4 +1,4 @@
-import { isConsentRequestId, MCP_CONSENT_UPSTREAM } from "@/lib/oauth-consent.mjs";
+import { isConsentRequestId, MCP_CONSENT_UPSTREAM, sessionAuthorization } from "@/lib/oauth-consent.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -10,8 +10,9 @@ function json(status: number, body: { error: string }): Response {
 
 function bearer(req: Request): string | null {
   const value = req.headers.get("authorization") ?? "";
-  if (value.length > 8192 || !/^Bearer\s+\S+$/i.test(value)) return null;
-  return value;
+  const match = /^Bearer\s+(\S+)$/i.exec(value.trim());
+  if (!match) return null;
+  return sessionAuthorization(match[1]);
 }
 
 async function forward(upstream: Response): Promise<Response> {

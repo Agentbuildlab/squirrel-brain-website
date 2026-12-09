@@ -133,6 +133,20 @@ else
   echo "    body: $(head -c 220 "$tmpdir/register.body" | tr '\n' ' ')"
 fi
 
+revoke_status="$(fetch revoke -X POST "$BASE/revoke" \
+  -H "content-type: application/json" \
+  -H "x-forwarded-for: 1.1.1.1" \
+  -H "x-sb-oauth-proxy: evil.example" \
+  --data '{"token":"not-a-token"}')"
+revoke_type="$(header_value "$tmpdir/revoke.headers" content-type)"
+if printf '%s' "$revoke_type" | grep -qi 'application/json' \
+  && ! grep -qi '<html' "$tmpdir/revoke.body"; then
+  ok "POST /revoke is proxied to the function (status $revoke_status), not site HTML"
+else
+  bad "POST /revoke expected function JSON, not HTML (status $revoke_status, type ${revoke_type:-none})"
+  echo "    body: $(head -c 220 "$tmpdir/revoke.body" | tr '\n' ' ')"
+fi
+
 consent_status="$(fetch consent "$BASE/oauth/consent")"
 csp="$(header_value "$tmpdir/consent.headers" content-security-policy)"
 xfo="$(header_value "$tmpdir/consent.headers" x-frame-options)"

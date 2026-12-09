@@ -9,6 +9,7 @@ import {
   isLoginRequired,
   isSafeOAuthRedirect,
   readDashboardSession,
+  sessionAuthorization,
 } from "@/lib/oauth-consent.mjs";
 
 type Session = NonNullable<ReturnType<typeof readDashboardSession>>;
@@ -49,7 +50,9 @@ async function authorized(
   init: RequestInit,
 ): Promise<{ body: JsonBody; status: number; session: Session }> {
   const headers = new Headers(init.headers);
-  headers.set("authorization", `Bearer ${session.access_token}`);
+  const authorization = sessionAuthorization(session.access_token);
+  if (!authorization) throw new Error("missing session");
+  headers.set("authorization", authorization);
   let res = await fetch(path, { ...init, headers });
   const body = await readBody(res);
   return { body, status: res.status, session };
@@ -253,13 +256,13 @@ function ConsentCard({
   return (
     <>
       <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-accent">Connection request</p>
-      <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight">Allow this app?</h1>
+      <p className="mt-3 text-sm text-muted">Sends you back to</p>
+      <h1 className="mt-1 break-all font-mono text-3xl font-extrabold tracking-tight">{redirectHost ?? "Unknown site"}</h1>
       {email ? <p className="mt-3 text-sm text-muted">Signed in as {email}</p> : null}
       <div className="mt-8 rounded-3xl border border-border bg-card p-6">
-        <Label>App</Label>
-        <p className="mt-1 text-xl font-bold">{clientName ?? "Not available"}</p>
-        <Label>Sends you back to</Label>
-        <p className="mt-1 break-all font-mono text-xl font-bold">{redirectHost ?? "Not available"}</p>
+        <p className="text-sm text-muted">
+          Name the app gave itself: {clientName ?? "Not available"}. That name is chosen by the app, so the site above is what this approval returns to.
+        </p>
         {redirectUri ? <p className="mt-2 break-all text-sm text-muted">{redirectUri}</p> : null}
         {detailNote ? <p className="mt-4 text-sm text-muted">{detailNote}</p> : null}
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -284,8 +287,4 @@ function ConsentCard({
       </div>
     </>
   );
-}
-
-function Label({ children }: { children: string }) {
-  return <p className="mt-4 text-xs font-extrabold uppercase tracking-[0.14em] text-muted first:mt-0">{children}</p>;
 }

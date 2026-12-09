@@ -3,23 +3,17 @@ import {
   consentSecurityHeaders,
   legacyAfterFilesRewrites,
   legacyRedirects,
-  mcpBeforeFilesRewrites,
 } from "./lib/mcp-oauth.mjs";
 
 const nextConfig: NextConfig = {
-  // Preserve legacy static pages that live in /public
+  // Preserve legacy static pages that live in /public.
+  // OAuth/MCP forwarding lives in proxy.ts so it can set x-sb-oauth-proxy and
+  // replace x-forwarded-for. next.config rewrites cannot add request headers.
   async redirects() {
     return legacyRedirects();
   },
   async rewrites() {
-    return {
-      // OAuth/MCP proxy runs before the App Router page at /mcp. A browser GET
-      // does not match the /mcp header rules, so the marketing page still renders.
-      // Only the exact paths in mcpBeforeFilesRewrites are forwarded. There is
-      // no /.well-known wildcard, so apple-app-site-association stays on this site.
-      beforeFiles: mcpBeforeFilesRewrites(),
-      afterFiles: legacyAfterFilesRewrites(),
-    };
+    return legacyAfterFilesRewrites();
   },
   async headers() {
     return [

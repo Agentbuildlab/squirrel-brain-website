@@ -1,11 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import {
+  EXACT_OAUTH_PATHS,
   MCP_FUNCTION_BASE,
+  OAUTH_PROXY_HEADER,
+  applyOauthProxyHeaders,
   consentSecurityHeaders,
+  headerRuleMatches,
   legacyAfterFilesRewrites,
   legacyRedirects,
-  mcpBeforeFilesRewrites,
+  mcpHeaderRules,
+  shouldProxyMcp,
+  upstreamForPath,
 } from "../lib/mcp-oauth.mjs";
 import {
   consentDetailsFromJson,
@@ -16,54 +23,43 @@ import {
   isSafeOAuthRedirect,
   readDashboardSession,
   safeConsentNext,
+  sessionAuthorization,
 } from "../lib/oauth-consent.mjs";
 
-const EXACT = [
-  "/.well-known/oauth-protected-resource",
-  "/.well-known/oauth-protected-resource/mcp",
-  "/.well-known/oauth-authorization-server",
-  "/authorize",
-  "/token",
-  "/register",
-];
-
-function nextHeaderMatches(hasItem, headerValue) {
-  if (headerValue == null || headerValue === "") return false;
-  if (!hasItem.value) return true;
-  return new RegExp(`^${hasItem.value}$`).test(headerValue);
-}
-
 test("proxies only the exact OAuth paths plus conditional /mcp", () => {
-  const rewrites = mcpBeforeFilesRewrites();
-  const sources = rewrites.map((rule) => rule.source);
-  assert.deepEqual(sources.filter((source) => source !== "/mcp"), EXACT);
-  assert.equal(sources.includes("/.well-known/:path*"), false);
-  assert.equal(sources.includes("/.well-known/apple-app-site-association"), false);
-  for (const rule of rewrites) {
-    assert.equal(rule.destination.startsWith(MCP_FUNCTION_BASE), true);
-    assert.equal(rule.destination.includes("?"), false);
-    if (rule.source === "/mcp") {
-      assert.equal(rule.destination, MCP_FUNCTION_BASE);
-      assert.equal(rule.has.length, 1);
-    } else {
-      assert.equal(rule.destination, `${MCP_FUNCTION_BASE}${rule.source}`);
-      assert.equal(rule.has, undefined);
-    }
+  assert.deepEqual(EXACT_OAUTH_PATHS, [
+    "/.well-known/oauth-protected-resource",
+    "/.well-known/oauth-protected-resource/mcp",
+    "/.well-known/oauth-authorization-server",
+    "/authorize",
+    "/token",
+    "/register",
+    "/revoke",
+  ]);
+  assert.equal(EXACT_OAUTH_PATHS.includes("/.well-known/apple-app-site-association"), false);
+  for (const path of EXACT_OAUTH_PATHS) {
+    assert.equal(upstreamForPath(path), `${MCP_FUNCTION_BASE}${path}`);
   }
-  const mcpRules = rewrites.filter((rule) => rule.source === "/mcp");
-  assert.equal(mcpRules.length, 4);
+  assert.equal(upstreamForPath("/mcp"), MCP_FUNCTION_BASE);
+  assert.equal(upstreamForPath("/.well-known/apple-app-site-association"), null);
+  assert.equal(upstreamForPath("/oauth/consent"), null);
+  const proxySource = readFileSync(new URL("../proxy.ts", import.meta.url), "utf8");
+  for (const path of [...EXACT_OAUTH_PATHS, "/mcp"]) {
+    assert.equal(proxySource.includes(`"${path}"`), true, path);
+  }
+  assert.equal(proxySource.includes("apple-app-site-association"), false);
+  assert.equal(proxySource.includes("/.well-known/:path*"), false);
 });
 
 test("a browser GET /mcp matches no proxy rule", () => {
-  const headers = {
+  const headers = new Headers({
     accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-  };
-  const mcpRules = mcpBeforeFilesRewrites().filter((rule) => rule.source === "/mcp");
-  assert.equal(mcpRules.some((rule) => nextHeaderMatches(rule.has[0], headers[rule.has[0].key])), false);
+  });
+  assert.equal(shouldProxyMcp((name) => headers.get(name)), false);
 });
 
-test("MCP client headers match exactly one /mcp rule each", () => {
-  const mcpRules = mcpBeforeFilesRewrites().filter((rule) => rule.source === "/mcp");
+test("MCP client headers match exactly one rule each", () => {
+  const rules = mcpHeaderRules();
   const cases = [
     { key: "content-type", value: "application/json" },
     { key: "content-type", value: "application/json; charset=utf-8" },
@@ -74,12 +70,47 @@ test("MCP client headers match exactly one /mcp rule each", () => {
     { key: "access-control-request-method", value: "POST" },
   ];
   for (const sample of cases) {
-    const hits = mcpRules.filter((rule) => rule.has[0].key === sample.key && nextHeaderMatches(rule.has[0], sample.value));
+    const hits = rules.filter((rule) => rule.key === sample.key && headerRuleMatches(rule, sample.value));
     assert.equal(hits.length, 1, sample.value);
+    const headers = new Headers({ [sample.key]: sample.value });
+    assert.equal(shouldProxyMcp((name) => headers.get(name)), true, sample.value);
   }
-  const jsonPatch = mcpRules.find((rule) => rule.has[0].key === "content-type");
-  assert.equal(nextHeaderMatches(jsonPatch.has[0], "application/json-patch+json"), false);
-  assert.equal(nextHeaderMatches(jsonPatch.has[0], "text/html"), false);
+  const jsonPatch = rules.find((rule) => rule.key === "content-type");
+  assert.equal(headerRuleMatches(jsonPatch, "application/json-patch+json"), false);
+  assert.equal(headerRuleMatches(jsonPatch, "text/html"), false);
+});
+
+test("proxy headers follow MCP_OAUTH_PROXY_SECRET and drop a caller marker", () => {
+  const incoming = new Headers({
+    "x-forwarded-for": "1.1.1.1, 9.9.9.9",
+    "x-sb-oauth-proxy": "evil.example",
+    "x-real-ip": "203.0.113.9",
+    "x-vercel-forwarded-for": "198.51.100.20, 10.0.0.1",
+    authorization: "Bearer token-a",
+    host: "localhost:3456",
+  });
+  const secret = "test-proxy-secret";
+  const out = applyOauthProxyHeaders(incoming, secret, "203.0.113.50");
+  assert.equal(out.get(OAUTH_PROXY_HEADER), secret);
+  assert.equal(out.get("x-forwarded-for"), "203.0.113.50");
+  assert.equal(out.get("authorization"), "Bearer token-a");
+  assert.equal(out.get("host"), null);
+  assert.equal(out.get(OAUTH_PROXY_HEADER) === "squirrelbrainapp.com", false);
+
+  const fromVercel = applyOauthProxyHeaders(incoming, secret, "");
+  assert.equal(fromVercel.get("x-forwarded-for"), "198.51.100.20");
+
+  const leftmost = new Headers({ "x-forwarded-for": "203.0.113.8, 10.0.0.2", "x-sb-oauth-proxy": "caller" });
+  const forwarded = applyOauthProxyHeaders(leftmost, secret, "");
+  assert.equal(forwarded.get(OAUTH_PROXY_HEADER), secret);
+  assert.equal(forwarded.get("x-forwarded-for"), "203.0.113.8");
+
+  const unset = applyOauthProxyHeaders(incoming, undefined, "203.0.113.50");
+  assert.equal(unset.get(OAUTH_PROXY_HEADER), null);
+  assert.equal(unset.get("x-forwarded-for"), null);
+  const blank = applyOauthProxyHeaders(incoming, "   ", "203.0.113.50");
+  assert.equal(blank.get(OAUTH_PROXY_HEADER), null);
+  assert.equal(blank.get("x-forwarded-for"), null);
 });
 
 test("keeps the existing redirects and static rewrites", () => {
@@ -101,6 +132,18 @@ test("consent route is the only frame-ancestors target", () => {
     { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
     { key: "X-Frame-Options", value: "DENY" },
   ]);
+  const screen = readFileSync(new URL("../app/oauth/consent/consent-screen.tsx", import.meta.url), "utf8");
+  const headings = screen.match(/<h1[\s\S]*?<\/h1>/g) ?? [];
+  const hostHeading = headings.find((heading) => heading.includes("redirectHost"));
+  assert.ok(hostHeading);
+  assert.equal(headings.some((heading) => heading.includes("clientName")), false);
+  assert.match(screen, /sessionAuthorization\(session\.access_token\)/);
+  const route = readFileSync(new URL("../app/api/oauth/consent/route.ts", import.meta.url), "utf8");
+  assert.match(route, /authorization: auth/);
+  assert.match(route, /sessionAuthorization\(match\[1\]\)/);
+  assert.equal(sessionAuthorization("supabase-access-token"), "Bearer supabase-access-token");
+  assert.equal(sessionAuthorization(""), null);
+  assert.equal(sessionAuthorization("has space"), null);
 });
 
 test("consent return path rejects open redirects", () => {
