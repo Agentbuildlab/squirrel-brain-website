@@ -8,7 +8,9 @@ import {
   isConsentRequestId,
   isLoginRequired,
   isSafeOAuthRedirect,
+  isValidRedirectHost,
   readDashboardSession,
+  redirectToMatchesDisplayedHost,
   sessionAuthorization,
 } from "@/lib/oauth-consent.mjs";
 
@@ -128,6 +130,7 @@ export default function ConsentScreen() {
 
   async function decide(approve: boolean) {
     if (phase.kind !== "ready") return;
+    if (approve && (phase.detailNote || !isValidRedirectHost(phase.redirectHost))) return;
     const requestId = new URLSearchParams(window.location.search).get("request_id") ?? "";
     if (!isConsentRequestId(requestId)) return;
     setError(null);
@@ -149,8 +152,10 @@ export default function ConsentScreen() {
         return;
       }
       const redirectTo = body.redirect_to;
-      if (typeof redirectTo !== "string" || !isSafeOAuthRedirect(redirectTo)) {
-        const message = typeof body.error === "string" ? body.error : "The approval service did not return a redirect.";
+      if (typeof redirectTo !== "string" || !isSafeOAuthRedirect(redirectTo) || !redirectToMatchesDisplayedHost(redirectTo, phase.redirectHost)) {
+        const message = typeof redirectTo === "string" && isSafeOAuthRedirect(redirectTo)
+          ? "The return site does not match the site shown above."
+          : typeof body.error === "string" ? body.error : "The approval service did not return a redirect.";
         setError(message);
         setPhase({
           kind: "ready",
@@ -261,7 +266,7 @@ function ConsentCard({
       {email ? <p className="mt-3 text-sm text-muted">Signed in as {email}</p> : null}
       <div className="mt-8 rounded-3xl border border-border bg-card p-6">
         <p className="text-sm text-muted">
-          Self-declared name: {clientName ?? "Not available"}. The app chooses this name. The site in the heading is where this approval returns.
+          Self-declared name: {clientName || "Not available"}. The app chooses this name. The site in the heading is where this approval returns.
         </p>
         {redirectUri ? <p className="mt-2 break-all text-sm text-muted">{redirectUri}</p> : null}
         {detailNote ? <p className="mt-4 text-sm text-muted">{detailNote}</p> : null}
@@ -269,7 +274,7 @@ function ConsentCard({
           <button
             type="button"
             className="rounded-xl bg-accent px-5 py-3 font-extrabold text-white disabled:opacity-60"
-            disabled={busy}
+            disabled={busy || Boolean(detailNote) || !isValidRedirectHost(redirectHost)}
             onClick={() => onDecide(true)}
           >
             Approve

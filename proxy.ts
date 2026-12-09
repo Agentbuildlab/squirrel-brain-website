@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   EXACT_OAUTH_PATHS,
   applyOauthProxyHeaders,
+  filterClientResponseHeaders,
   shouldProxyMcp,
   upstreamForPath,
 } from "./lib/mcp-oauth.mjs";
@@ -12,18 +13,42 @@ function shouldProxy(request: NextRequest): boolean {
   return EXACT_OAUTH_PATHS.includes(path);
 }
 
-export function proxy(request: NextRequest) {
+function onVercel(): boolean {
+  return process.env.VERCEL === "1";
+}
+
+export async function proxy(request: NextRequest) {
   if (!shouldProxy(request)) return NextResponse.next();
   const upstream = upstreamForPath(request.nextUrl.pathname);
   if (!upstream) return NextResponse.next();
   const dest = new URL(upstream);
   dest.search = request.nextUrl.search;
   const requestIp = (request as NextRequest & { ip?: string }).ip ?? "";
-  return NextResponse.rewrite(dest, {
-    request: {
-      headers: applyOauthProxyHeaders(request.headers, process.env.MCP_OAUTH_PROXY_SECRET, requestIp),
-    },
-  });
+  const headers = applyOauthProxyHeaders(
+    request.headers,
+    process.env.MCP_OAUTH_PROXY_SECRET,
+    requestIp,
+    onVercel(),
+  );
+  const init: RequestInit & { duplex?: "half" } = {
+    method: request.method,
+    headers,
+    redirect: "manual",
+  };
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    init.body = request.body;
+    init.duplex = "half";
+  }
+  try {
+    const upstreamResponse = await fetch(dest, init);
+    return new NextResponse(upstreamResponse.body, {
+      status: upstreamResponse.status,
+      statusText: upstreamResponse.statusText,
+      headers: filterClientResponseHeaders(upstreamResponse.headers),
+    });
+  } catch {
+    return NextResponse.json({ error: "server_error" }, { status: 502, headers: { "cache-control": "no-store" } });
+  }
 }
 
 // Static on purpose: Next reads this export literally and will not follow an import.
