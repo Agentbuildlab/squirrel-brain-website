@@ -2,7 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   EXACT_OAUTH_PATHS,
   applyOauthProxyHeaders,
+  fetchUpstream,
   forwardProxyResponse,
+  isGatewayTimeout,
   shouldProxyMcp,
   upstreamForPath,
 } from "./lib/mcp-oauth.mjs";
@@ -41,14 +43,20 @@ export async function proxy(request: NextRequest) {
     init.duplex = "half";
   }
   try {
-    const upstreamResponse = await fetch(dest, init);
+    const upstreamResponse = await fetchUpstream(dest, init);
     const forwarded = forwardProxyResponse(upstreamResponse);
     return new NextResponse(forwarded.body, {
       status: forwarded.status,
       statusText: forwarded.statusText,
       headers: forwarded.headers,
     });
-  } catch {
+  } catch (error) {
+    if (isGatewayTimeout(error)) {
+      return NextResponse.json(
+        { error: "gateway_timeout" },
+        { status: 504, headers: { "cache-control": "no-store" } },
+      );
+    }
     return NextResponse.json({ error: "server_error" }, { status: 502, headers: { "cache-control": "no-store" } });
   }
 }
