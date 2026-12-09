@@ -1,0 +1,77 @@
+import { isConsentRequestId, MCP_CONSENT_UPSTREAM } from "@/lib/oauth-consent.mjs";
+
+export const dynamic = "force-dynamic";
+
+const MAX_BODY = 4096;
+
+function json(status: number, body: { error: string }): Response {
+  return Response.json(body, { status, headers: { "cache-control": "no-store" } });
+}
+
+function bearer(req: Request): string | null {
+  const value = req.headers.get("authorization") ?? "";
+  if (value.length > 8192 || !/^Bearer\s+\S+$/i.test(value)) return null;
+  return value;
+}
+
+async function forward(upstream: Response): Promise<Response> {
+  const text = await upstream.text();
+  const headers = new Headers();
+  const type = upstream.headers.get("content-type");
+  if (type) headers.set("content-type", type);
+  headers.set("cache-control", "no-store");
+  return new Response(text.slice(0, 65536), { status: upstream.status, headers });
+}
+
+// GET is the non-consuming request-details lookup. The merged handler does not
+// implement it yet and returns 405 without burning the grant. POST with
+// approve other than true is a deny, so this route never forwards a lookup as POST.
+export async function GET(req: Request): Promise<Response> {
+  const auth = bearer(req);
+  if (!auth) return json(401, { error: "login_required" });
+  const requestId = new URL(req.url).searchParams.get("request_id") ?? "";
+  if (!isConsentRequestId(requestId)) return json(400, { error: "invalid_request" });
+  const url = new URL(MCP_CONSENT_UPSTREAM);
+  url.searchParams.set("request_id", requestId);
+  try {
+    const upstream = await fetch(url, {
+      method: "GET",
+      headers: { authorization: auth, accept: "application/json" },
+      cache: "no-store",
+    });
+    return forward(upstream);
+  } catch {
+    return json(502, { error: "server_error" });
+  }
+}
+
+export async function POST(req: Request): Promise<Response> {
+  const auth = bearer(req);
+  if (!auth) return json(401, { error: "login_required" });
+  const text = await req.text();
+  if (text.length > MAX_BODY) return json(400, { error: "invalid_request" });
+  let body: { request_id?: unknown; approve?: unknown };
+  try {
+    body = JSON.parse(text) as { request_id?: unknown; approve?: unknown };
+  } catch {
+    return json(400, { error: "invalid_request" });
+  }
+  if (!isConsentRequestId(body.request_id) || typeof body.approve !== "boolean") {
+    return json(400, { error: "invalid_request" });
+  }
+  try {
+    const upstream = await fetch(MCP_CONSENT_UPSTREAM, {
+      method: "POST",
+      headers: {
+        authorization: auth,
+        accept: "application/json",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ request_id: body.request_id, approve: body.approve }),
+      cache: "no-store",
+    });
+    return forward(upstream);
+  } catch {
+    return json(502, { error: "server_error" });
+  }
+}

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
+import { isOAuthConsentPath } from "@/lib/oauth-consent.mjs";
 
 /**
  * LenisProvider — mounts smooth-scroll on the client.
@@ -10,8 +12,10 @@ import Lenis from "lenis";
  */
 export default function LenisProvider() {
   const lenisRef = useRef<Lenis | null>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
+    if (isOAuthConsentPath(pathname)) return;
     // Respect reduced-motion preference
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -35,7 +39,7 @@ export default function LenisProvider() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }

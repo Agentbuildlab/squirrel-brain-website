@@ -126,6 +126,20 @@
     function getSession(){ try { return JSON.parse(localStorage.getItem(LS)); } catch(_){ return null; } }
     function clearSession(){ localStorage.removeItem(LS); }
 
+    // Same rule as lib/oauth-consent.mjs safeConsentNext. Only the consent
+    // page may be a return target, so this cannot become an open redirect.
+    function consentNext(){
+      const raw = new URLSearchParams(location.search).get('next');
+      if(!raw || raw.length > 2048) return '';
+      if(!raw.startsWith('/oauth/consent') || raw.startsWith('//')) return '';
+      if(raw.indexOf('\\') !== -1 || raw.indexOf('://') !== -1 || raw.indexOf('\n') !== -1 || raw.indexOf('\r') !== -1) return '';
+      try {
+        const u = new URL(raw, location.origin);
+        if(u.origin !== location.origin || u.pathname !== '/oauth/consent') return '';
+        return u.pathname + u.search;
+      } catch(_){ return ''; }
+    }
+
     function show(view){
       $('loading').style.display='none';
       $('signin-view').classList.toggle('hidden', view!=='signin');
@@ -190,6 +204,8 @@
         const d = await res.json();
         if(!res.ok) throw new Error(d.error_description || d.msg || 'Invalid email or password.');
         saveSession({ access_token:d.access_token, refresh_token:d.refresh_token, email:d.user&&d.user.email });
+        const back = consentNext();
+        if(back){ location.replace(back); return; }
         await loadKey();
       }catch(ex){
         err.textContent = ex.message; err.style.display='block';
@@ -219,7 +235,21 @@
 
     // boot
     (async ()=>{
-      if(getSession()){ await loadKey(); }
+      const back = consentNext();
+      if(back){
+        const sub = document.querySelector('#signin-view .sub');
+        if(sub) sub.textContent = 'Sign in to finish connecting an app. You will return to the approval page.';
+      }
+      if(getSession()){
+        if(back){
+          if(!await refreshIfNeeded()){ clearSession(); show('signin'); return; }
+          const backUrl = new URL(back, location.origin);
+          backUrl.searchParams.set('oauth_refreshed', '1');
+          location.replace(backUrl.pathname + backUrl.search);
+          return;
+        }
+        await loadKey();
+      }
       else { show('signin'); }
     })();
   </script>

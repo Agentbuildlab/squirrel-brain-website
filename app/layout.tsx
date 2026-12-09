@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Inter, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { SITE_NAME, SITE_DESCRIPTION, APP_STORE_ID } from "@/lib/config";
+import AhrefsAnalytics from "@/components/AhrefsAnalytics";
 import LenisProvider from "@/components/LenisProvider";
 import StructuredData from "@/components/StructuredData";
 import Analytics from "@/components/Analytics";
@@ -74,12 +75,12 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${bricolage.variable}`}>
       <head>
         <meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}`} />
-        <script src="https://analytics.ahrefs.com/analytics.js" data-key="qMxQHfN/LN3Zxqa/QVGzKQ" async />
       </head>
       <body className="font-body bg-bg text-ink antialiased">
         <StructuredData />
         <Suspense fallback={null}>
           <Analytics />
+          <AhrefsAnalytics />
         </Suspense>
         <LenisProvider />
         {children}

@@ -15,8 +15,8 @@
 
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import posthog from "posthog-js";
 import { POSTHOG_KEY, POSTHOG_HOST } from "@/lib/config";
+import { isOAuthConsentPath } from "@/lib/oauth-consent.mjs";
 
 let inited = false;
 
@@ -24,31 +24,37 @@ export default function Analytics() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Initialise once on first mount.
+  // The OAuth consent page loads no analytics. posthog-js is imported only
+  // after we know this navigation is a marketing page, so a direct visit to
+  // /oauth/consent never requests the library.
   useEffect(() => {
-    if (inited || typeof window === "undefined") return;
-    posthog.init(POSTHOG_KEY, {
-      api_host: POSTHOG_HOST,
-      person_profiles: "identified_only",
-      capture_pageview: false, // we capture pageviews manually for the App Router
-      capture_pageleave: true,
-      // Click maps / scroll maps on the marketing pages.
-      capture_heatmaps: true,
-      // Session replay — only records once you flip "Record user sessions" ON in
-      // the PostHog project settings. Inputs are masked so the email someone
-      // types into the launch-list form is never captured.
-      session_recording: { maskAllInputs: true },
-    });
-    inited = true;
-  }, []);
-
-  // Capture a pageview on every route change.
-  useEffect(() => {
-    if (!inited) return;
+    if (isOAuthConsentPath(pathname)) return;
+    let cancelled = false;
     let url = window.location.origin + pathname;
     const qs = searchParams?.toString();
     if (qs) url += `?${qs}`;
-    posthog.capture("$pageview", { $current_url: url });
+    import("posthog-js").then(({ default: posthog }) => {
+      if (cancelled || isOAuthConsentPath(window.location.pathname)) return;
+      if (!inited) {
+        posthog.init(POSTHOG_KEY, {
+          api_host: POSTHOG_HOST,
+          person_profiles: "identified_only",
+          capture_pageview: false, // we capture pageviews manually for the App Router
+          capture_pageleave: true,
+          // Click maps / scroll maps on the marketing pages.
+          capture_heatmaps: true,
+          // Session replay — only records once you flip "Record user sessions" ON in
+          // the PostHog project settings. Inputs are masked so the email someone
+          // types into the launch-list form is never captured.
+          session_recording: { maskAllInputs: true },
+        });
+        inited = true;
+      }
+      posthog.capture("$pageview", { $current_url: url });
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [pathname, searchParams]);
 
   return null;
