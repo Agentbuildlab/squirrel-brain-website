@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { consentUpstreamHeaders } from "@/lib/mcp-oauth.mjs";
-import { isConsentRequestId, isValidRedirectHost, MCP_CONSENT_UPSTREAM, sessionAuthorization } from "@/lib/oauth-consent.mjs";
+import { consentPostMayReturn, isConsentRequestId, isValidRedirectHost, MCP_CONSENT_UPSTREAM, sessionAuthorization } from "@/lib/oauth-consent.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -30,14 +30,31 @@ async function forward(upstream: Response): Promise<Response> {
 // implement it yet and returns 405 without burning the grant. POST with
 // approve other than true is a deny, so this route never forwards a lookup as POST.
 function upstreamHeaders(req: NextRequest, extras: Record<string, string>): Headers {
-  const requestIp = (req as NextRequest & { ip?: string }).ip ?? "";
+  const onVercel = process.env.VERCEL === "1";
+  const requestIp = onVercel ? (req as NextRequest & { ip?: string }).ip ?? "" : "";
   return consentUpstreamHeaders(
     (name: string) => req.headers.get(name),
     process.env.MCP_OAUTH_PROXY_SECRET,
     requestIp,
     extras,
-    process.env.VERCEL === "1",
+    onVercel,
   );
+}
+
+async function forwardConsent(upstream: Response, displayedHost: string): Promise<Response> {
+  const text = await upstream.text();
+  let parsed: unknown = null;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    parsed = null;
+  }
+  if (!consentPostMayReturn(parsed, displayedHost)) return json(400, { error: "invalid_redirect_host" });
+  const headers = new Headers();
+  const type = upstream.headers.get("content-type");
+  if (type) headers.set("content-type", type);
+  headers.set("cache-control", "no-store");
+  return new Response(text.slice(0, 65536), { status: upstream.status, headers });
 }
 
 async function confirmedRedirectHost(req: NextRequest, auth: string, requestId: string): Promise<string> {
@@ -91,10 +108,8 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (typeof requestId !== "string" || !isConsentRequestId(requestId) || typeof body.approve !== "boolean") {
     return json(400, { error: "invalid_request" });
   }
-  if (body.approve === true) {
-    const host = await confirmedRedirectHost(req, auth, requestId);
-    if (!isValidRedirectHost(host)) return json(400, { error: "invalid_redirect_host" });
-  }
+  const host = await confirmedRedirectHost(req, auth, requestId);
+  if (body.approve === true && !isValidRedirectHost(host)) return json(400, { error: "invalid_redirect_host" });
   try {
     const upstream = await fetch(MCP_CONSENT_UPSTREAM, {
       method: "POST",
@@ -106,7 +121,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       body: JSON.stringify({ request_id: body.request_id, approve: body.approve }),
       cache: "no-store",
     });
-    return forward(upstream);
+    return forwardConsent(upstream, host);
   } catch {
     return json(502, { error: "server_error" });
   }

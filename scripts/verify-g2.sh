@@ -65,6 +65,72 @@ else
   echo "    body: $(head -c 220 "$tmpdir/realip.body" | tr '\n' ' ')"
 fi
 
+echo "note: this script cannot print the IP the function stored. The function does not echo it. It hashes the address into an ip_ label for the rate-limit bucket, and the rate-limit log records that label only when a check fails, not the raw IP. An echo route would publish visitor IPs and still would not be the function's view, so none was added. On a preview, the check above is that a forged x-real-ip is absent from the response."
+
+encoding_ok() {
+  local name="$1"
+  local enc len bytes
+  enc="$(header_value "$tmpdir/$name.headers" content-encoding)"
+  len="$(header_value "$tmpdir/$name.headers" content-length)"
+  bytes="$(wc -c < "$tmpdir/$name.body" | tr -d ' ')"
+  if [ -n "$enc" ]; then
+    return 1
+  fi
+  if [ -n "$len" ] && [ "$len" != "$bytes" ]; then
+    return 1
+  fi
+  return 0
+}
+
+sse_status="$(fetch sse -N -X POST "$BASE/mcp" \
+  -H "Accept-Encoding: identity" \
+  -H "accept: text/event-stream" \
+  -H "content-type: application/json" \
+  --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}')"
+sse_type="$(header_value "$tmpdir/sse.headers" content-type)"
+if encoding_ok sse && ! grep -qi '<html' "$tmpdir/sse.body"; then
+  if printf '%s' "$sse_type" | grep -qi 'text/event-stream' \
+    && grep -Eq '^(data:|event:|:)' "$tmpdir/sse.body"; then
+    ok "MCP SSE streamed through the fetch proxy (status $sse_status)"
+  elif printf '%s' "$sse_type" | grep -qi 'application/json'; then
+    ok "POST /mcp Accept: text/event-stream was proxied without an encoding mismatch (status $sse_status, function returned JSON)"
+  else
+    bad "SSE proxy response was not an event stream or function JSON (status $sse_status, type ${sse_type:-none})"
+    echo "    body: $(head -c 220 "$tmpdir/sse.body" | tr '\n' ' ')"
+  fi
+else
+  bad "SSE proxy response had an encoding mismatch or was site HTML (status $sse_status, type ${sse_type:-none})"
+  echo "    body: $(head -c 220 "$tmpdir/sse.body" | tr '\n' ' ')"
+fi
+
+redir_status="$(fetch redir -H "Accept-Encoding: identity" "$BASE/authorize")"
+redir_loc="$(header_value "$tmpdir/redir.headers" location)"
+if [ "$redir_status" = "301" ] || [ "$redir_status" = "302" ] || [ "$redir_status" = "303" ] || [ "$redir_status" = "307" ] || [ "$redir_status" = "308" ]; then
+  if [ -n "$redir_loc" ] && ! grep -qi '<html' "$tmpdir/redir.body" && ! grep -q 'Connection request' "$tmpdir/redir.body"; then
+    ok "redirect Location reached the client unchanged ($redir_status $redir_loc)"
+  else
+    bad "redirect was followed or Location was dropped (status $redir_status, location ${redir_loc:-none})"
+    echo "    body: $(head -c 220 "$tmpdir/redir.body" | tr '\n' ' ')"
+  fi
+elif [ -z "$redir_loc" ] && ! grep -qi '<html' "$tmpdir/redir.body"; then
+  ok "GET /authorize was not followed into another page (status $redir_status, no Location)"
+else
+  bad "GET /authorize looks like a followed redirect (status $redir_status, location ${redir_loc:-none})"
+  echo "    body: $(head -c 220 "$tmpdir/redir.body" | tr '\n' ' ')"
+fi
+
+cors_status="$(fetch cors -X OPTIONS "$BASE/mcp" \
+  -H "Accept-Encoding: identity" \
+  -H "origin: https://chatgpt.com" \
+  -H "access-control-request-method: POST" \
+  -H "access-control-request-headers: content-type")"
+cors_acao="$(header_value "$tmpdir/cors.headers" access-control-allow-origin)"
+if [ "$cors_status" = "204" ] && [ -n "$cors_acao" ] && encoding_ok cors && encoding_ok sse; then
+  ok "CORS headers survive and content-encoding/content-length match the body (acao $cors_acao)"
+else
+  bad "CORS or encoding check failed (status $cors_status, acao ${cors_acao:-none})"
+fi
+
 for path in \
   /.well-known/oauth-protected-resource \
   /.well-known/oauth-protected-resource/mcp \
