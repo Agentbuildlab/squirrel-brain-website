@@ -1,0 +1,90 @@
+import type { NextRequest } from "next/server";
+import { consentUpstreamHeaders } from "@/lib/mcp-oauth.mjs";
+import { isConsentRequestId, MCP_CONSENT_UPSTREAM, sessionAuthorization } from "@/lib/oauth-consent.mjs";
+
+export const dynamic = "force-dynamic";
+
+const MAX_BODY = 4096;
+
+function json(status: number, body: { error: string }): Response {
+  return Response.json(body, { status, headers: { "cache-control": "no-store" } });
+}
+
+function bearer(req: Request): string | null {
+  const value = req.headers.get("authorization") ?? "";
+  const match = /^Bearer\s+(\S+)$/i.exec(value.trim());
+  if (!match) return null;
+  return sessionAuthorization(match[1]);
+}
+
+async function forward(upstream: Response): Promise<Response> {
+  const text = await upstream.text();
+  const headers = new Headers();
+  const type = upstream.headers.get("content-type");
+  if (type) headers.set("content-type", type);
+  headers.set("cache-control", "no-store");
+  return new Response(text.slice(0, 65536), { status: upstream.status, headers });
+}
+
+// GET is the non-consuming request-details lookup. The merged handler does not
+// implement it yet and returns 405 without burning the grant. POST with
+// approve other than true is a deny, so this route never forwards a lookup as POST.
+function upstreamHeaders(req: NextRequest, extras: Record<string, string>): Headers {
+  const requestIp = (req as NextRequest & { ip?: string }).ip ?? "";
+  return consentUpstreamHeaders(
+    (name: string) => req.headers.get(name),
+    process.env.MCP_OAUTH_PROXY_SECRET,
+    requestIp,
+    extras,
+  );
+}
+
+export async function GET(req: NextRequest): Promise<Response> {
+  const auth = bearer(req);
+  if (!auth) return json(401, { error: "login_required" });
+  const requestId = new URL(req.url).searchParams.get("request_id") ?? "";
+  if (!isConsentRequestId(requestId)) return json(400, { error: "invalid_request" });
+  const url = new URL(MCP_CONSENT_UPSTREAM);
+  url.searchParams.set("request_id", requestId);
+  try {
+    const upstream = await fetch(url, {
+      method: "GET",
+      headers: upstreamHeaders(req, { authorization: auth, accept: "application/json" }),
+      cache: "no-store",
+    });
+    return forward(upstream);
+  } catch {
+    return json(502, { error: "server_error" });
+  }
+}
+
+export async function POST(req: NextRequest): Promise<Response> {
+  const auth = bearer(req);
+  if (!auth) return json(401, { error: "login_required" });
+  const text = await req.text();
+  if (text.length > MAX_BODY) return json(400, { error: "invalid_request" });
+  let body: { request_id?: unknown; approve?: unknown };
+  try {
+    body = JSON.parse(text) as { request_id?: unknown; approve?: unknown };
+  } catch {
+    return json(400, { error: "invalid_request" });
+  }
+  if (!isConsentRequestId(body.request_id) || typeof body.approve !== "boolean") {
+    return json(400, { error: "invalid_request" });
+  }
+  try {
+    const upstream = await fetch(MCP_CONSENT_UPSTREAM, {
+      method: "POST",
+      headers: upstreamHeaders(req, {
+        authorization: auth,
+        accept: "application/json",
+        "content-type": "application/json",
+      }),
+      body: JSON.stringify({ request_id: body.request_id, approve: body.approve }),
+      cache: "no-store",
+    });
+    return forward(upstream);
+  } catch {
+    return json(502, { error: "server_error" });
+  }
+}
