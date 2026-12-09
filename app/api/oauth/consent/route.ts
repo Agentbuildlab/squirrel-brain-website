@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { consentUpstreamHeaders } from "@/lib/mcp-oauth.mjs";
-import { isConsentRequestId, MCP_CONSENT_UPSTREAM, sessionAuthorization } from "@/lib/oauth-consent.mjs";
+import { isConsentRequestId, isValidRedirectHost, MCP_CONSENT_UPSTREAM, sessionAuthorization } from "@/lib/oauth-consent.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +36,25 @@ function upstreamHeaders(req: NextRequest, extras: Record<string, string>): Head
     process.env.MCP_OAUTH_PROXY_SECRET,
     requestIp,
     extras,
+    process.env.VERCEL === "1",
   );
+}
+
+async function confirmedRedirectHost(req: NextRequest, auth: string, requestId: string): Promise<string> {
+  const url = new URL(MCP_CONSENT_UPSTREAM);
+  url.searchParams.set("request_id", requestId);
+  const lookup = await fetch(url, {
+    method: "GET",
+    headers: upstreamHeaders(req, { authorization: auth, accept: "application/json" }),
+    cache: "no-store",
+  });
+  if (!lookup.ok) return "";
+  try {
+    const data = (await lookup.json()) as { redirect_host?: unknown };
+    return typeof data.redirect_host === "string" ? data.redirect_host : "";
+  } catch {
+    return "";
+  }
 }
 
 export async function GET(req: NextRequest): Promise<Response> {
@@ -69,8 +87,13 @@ export async function POST(req: NextRequest): Promise<Response> {
   } catch {
     return json(400, { error: "invalid_request" });
   }
-  if (!isConsentRequestId(body.request_id) || typeof body.approve !== "boolean") {
+  const requestId = body.request_id;
+  if (typeof requestId !== "string" || !isConsentRequestId(requestId) || typeof body.approve !== "boolean") {
     return json(400, { error: "invalid_request" });
+  }
+  if (body.approve === true) {
+    const host = await confirmedRedirectHost(req, auth, requestId);
+    if (!isValidRedirectHost(host)) return json(400, { error: "invalid_redirect_host" });
   }
   try {
     const upstream = await fetch(MCP_CONSENT_UPSTREAM, {

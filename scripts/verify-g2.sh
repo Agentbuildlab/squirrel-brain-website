@@ -51,6 +51,20 @@ else
   echo "    body: $(head -c 220 "$tmpdir/forge.body" | tr '\n' ' ')"
 fi
 
+real_status="$(fetch realip "$BASE/authorize" -H "x-real-ip: 203.0.113.99" -H "x-forwarded-for: 198.51.100.8")"
+real_type="$(header_value "$tmpdir/realip.headers" content-type)"
+real_mw="$(header_value "$tmpdir/realip.headers" x-middleware-rewrite)"
+real_marker="$(header_value "$tmpdir/realip.headers" x-sb-oauth-proxy)"
+if ! grep -q '203.0.113.99' "$tmpdir/realip.body" \
+  && ! grep -qi '<html' "$tmpdir/realip.body" \
+  && [ -z "$real_mw" ] && [ -z "$real_marker" ] \
+  && { [ "$real_status" = "405" ] || printf '%s' "$real_type" | grep -qi 'application/json'; }; then
+  ok "forged x-real-ip is not reflected and proxy headers are not echoed (status $real_status)"
+else
+  bad "forged x-real-ip changed /authorize (status $real_status, type ${real_type:-none}, middleware ${real_mw:-none}, marker ${real_marker:-none})"
+  echo "    body: $(head -c 220 "$tmpdir/realip.body" | tr '\n' ' ')"
+fi
+
 for path in \
   /.well-known/oauth-protected-resource \
   /.well-known/oauth-protected-resource/mcp \

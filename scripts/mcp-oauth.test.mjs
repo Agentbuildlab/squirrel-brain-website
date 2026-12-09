@@ -7,6 +7,7 @@ import {
   OAUTH_PROXY_HEADER,
   applyOauthProxyHeaders,
   consentUpstreamHeaders,
+  filterClientResponseHeaders,
   consentSecurityHeaders,
   headerRuleMatches,
   legacyAfterFilesRewrites,
@@ -22,7 +23,9 @@ import {
   isLoginRequired,
   isOAuthConsentPath,
   isSafeOAuthRedirect,
+  isValidRedirectHost,
   readDashboardSession,
+  redirectToMatchesDisplayedHost,
   safeConsentNext,
   sessionAuthorization,
 } from "../lib/oauth-consent.mjs";
@@ -97,17 +100,35 @@ test("proxy headers follow MCP_OAUTH_PROXY_SECRET and drop a caller marker", () 
   assert.equal(out.get("authorization"), "Bearer token-a");
   assert.equal(out.get("host"), null);
 
-  const fromRealIp = applyOauthProxyHeaders(incoming, secret, "");
-  assert.equal(fromRealIp.get("x-forwarded-for"), "203.0.113.9");
+  const onVercel = applyOauthProxyHeaders(incoming, secret, "", true);
+  assert.equal(onVercel.get("x-forwarded-for"), "198.51.100.20");
+  assert.equal(onVercel.get("cookie"), null);
 
-  const spoofedForward = new Headers({
-    "x-forwarded-for": "203.0.113.8, 10.0.0.2",
-    "x-sb-oauth-proxy": "caller",
-    "x-vercel-forwarded-for": "198.51.100.20",
-  });
-  const ignored = applyOauthProxyHeaders(spoofedForward, secret, "");
-  assert.equal(ignored.get(OAUTH_PROXY_HEADER), secret);
-  assert.equal(ignored.get("x-forwarded-for"), null);
+  const forgedOffVercel = applyOauthProxyHeaders(
+    new Headers({
+      cookie: "session=1",
+      "x-middleware-rewrite": "https://evil.example",
+      "x-real-ip": "203.0.113.99",
+      "x-forwarded-for": "1.1.1.1",
+      "x-sb-oauth-proxy": "caller",
+    }),
+    secret,
+    "",
+    false,
+  );
+  assert.equal(forgedOffVercel.get(OAUTH_PROXY_HEADER), secret);
+  assert.equal(forgedOffVercel.get("x-forwarded-for"), null);
+  assert.equal(forgedOffVercel.get("cookie"), null);
+  assert.equal(forgedOffVercel.get("x-middleware-rewrite"), null);
+
+  const echoed = filterClientResponseHeaders(new Headers({
+    "content-type": "application/json",
+    "x-middleware-rewrite": "https://fn.example/mcp-server",
+    "x-sb-oauth-proxy": secret,
+  }));
+  assert.equal(echoed.get("content-type"), "application/json");
+  assert.equal(echoed.get("x-middleware-rewrite"), null);
+  assert.equal(echoed.get("x-sb-oauth-proxy"), null);
 
   const unset = applyOauthProxyHeaders(incoming, undefined, "203.0.113.50");
   assert.equal(unset.get(OAUTH_PROXY_HEADER), null);
@@ -130,6 +151,7 @@ test("consent upstream ignores a caller XFF and marker", () => {
     secret,
     "",
     { authorization: "Bearer supabase-access-token" },
+    true,
   );
   assert.equal(headers.get("x-sb-oauth-proxy"), secret);
   assert.equal(headers.get("x-forwarded-for"), "203.0.113.9");
@@ -173,6 +195,14 @@ test("consent route is the only frame-ancestors target", () => {
   assert.equal(sessionAuthorization("supabase-access-token"), "Bearer supabase-access-token");
   assert.equal(sessionAuthorization(""), null);
   assert.equal(sessionAuthorization("has space"), null);
+  assert.equal(isValidRedirectHost("chat.example"), true);
+  assert.equal(isValidRedirectHost(""), false);
+  assert.equal(isValidRedirectHost("bad host"), false);
+  assert.equal(redirectToMatchesDisplayedHost("https://chat.example/cb?code=1", "chat.example"), true);
+  assert.equal(redirectToMatchesDisplayedHost("https://evil.example/cb?code=1", "chat.example"), false);
+  assert.equal(redirectToMatchesDisplayedHost("https://chat.example/cb", null), false);
+  assert.match(screen, /disabled=\{busy \|\| Boolean\(detailNote\) \|\| !isValidRedirectHost\(redirectHost\)\}/);
+  assert.match(screen, /redirectToMatchesDisplayedHost\(redirectTo, phase\.redirectHost\)/);
 });
 
 test("consent return path rejects open redirects", () => {
