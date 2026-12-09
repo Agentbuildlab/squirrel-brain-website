@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { consentUpstreamHeaders } from "@/lib/mcp-oauth.mjs";
+import { consentUpstreamHeaders, fetchUpstream, isGatewayTimeout } from "@/lib/mcp-oauth.mjs";
 import { consentPostMayReturn, consentUpstreamAction, isConsentRequestId, isValidRedirectHost, MCP_CONSENT_UPSTREAM, sessionAuthorization } from "@/lib/oauth-consent.mjs";
 
 export const dynamic = "force-dynamic";
@@ -60,7 +60,7 @@ async function forwardConsent(upstream: Response, displayedHost: string): Promis
 async function confirmedRedirectHost(req: NextRequest, auth: string, requestId: string): Promise<string> {
   const url = new URL(MCP_CONSENT_UPSTREAM);
   url.searchParams.set("request_id", requestId);
-  const lookup = await fetch(url, {
+  const lookup = await fetchUpstream(url, {
     method: "GET",
     headers: upstreamHeaders(req, { authorization: auth, accept: "application/json" }),
     cache: "no-store",
@@ -82,13 +82,14 @@ export async function GET(req: NextRequest): Promise<Response> {
   const url = new URL(MCP_CONSENT_UPSTREAM);
   url.searchParams.set("request_id", requestId);
   try {
-    const upstream = await fetch(url, {
+    const upstream = await fetchUpstream(url, {
       method: "GET",
       headers: upstreamHeaders(req, { authorization: auth, accept: "application/json" }),
       cache: "no-store",
     });
     return forward(upstream);
-  } catch {
+  } catch (error) {
+    if (isGatewayTimeout(error)) return json(504, { error: "gateway_timeout" });
     return json(502, { error: "server_error" });
   }
 }
@@ -113,13 +114,18 @@ export async function POST(req: NextRequest): Promise<Response> {
   // even when the details GET failed or returned an empty host.
   let host = "";
   if (body.approve === true) {
-    host = await confirmedRedirectHost(req, auth, requestId);
+    try {
+      host = await confirmedRedirectHost(req, auth, requestId);
+    } catch (error) {
+      if (isGatewayTimeout(error)) return json(504, { error: "gateway_timeout" });
+      return json(502, { error: "server_error" });
+    }
     if (consentUpstreamAction(true, { ok: isValidRedirectHost(host), host }, null) === "reject") {
       return json(400, { error: "invalid_redirect_host" });
     }
   }
   try {
-    const upstream = await fetch(MCP_CONSENT_UPSTREAM, {
+    const upstream = await fetchUpstream(MCP_CONSENT_UPSTREAM, {
       method: "POST",
       headers: upstreamHeaders(req, {
         authorization: auth,
@@ -131,7 +137,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     });
     if (body.approve === true) return forwardConsent(upstream, host);
     return forward(upstream);
-  } catch {
+  } catch (error) {
+    if (isGatewayTimeout(error)) return json(504, { error: "gateway_timeout" });
     return json(502, { error: "server_error" });
   }
 }

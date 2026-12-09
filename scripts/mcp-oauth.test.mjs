@@ -10,8 +10,10 @@ import {
   OAUTH_PROXY_HEADER,
   applyOauthProxyHeaders,
   consentUpstreamHeaders,
+  fetchUpstream,
   filterClientResponseHeaders,
   forwardProxyResponse,
+  isGatewayTimeout,
   consentSecurityHeaders,
   headerRuleMatches,
   legacyAfterFilesRewrites,
@@ -96,6 +98,10 @@ test("proxy headers follow MCP_OAUTH_PROXY_SECRET and drop a caller marker", () 
     "x-sb-oauth-proxy": "evil.example",
     "x-real-ip": "203.0.113.9",
     "x-vercel-forwarded-for": "198.51.100.20, 10.0.0.1",
+    "transfer-encoding": "chunked",
+    "keep-alive": "timeout=5",
+    upgrade: "websocket",
+    te: "trailers",
     authorization: "Bearer token-a",
     host: "localhost:3456",
   });
@@ -108,6 +114,10 @@ test("proxy headers follow MCP_OAUTH_PROXY_SECRET and drop a caller marker", () 
   assert.equal(out.get("x-forwarded-for"), "203.0.113.50");
   assert.equal(out.get("authorization"), "Bearer token-a");
   assert.equal(out.get("host"), null);
+  assert.equal(out.get("transfer-encoding"), null);
+  assert.equal(out.get("keep-alive"), null);
+  assert.equal(out.get("upgrade"), null);
+  assert.equal(out.get("te"), null);
 
   const onVercel = applyOauthProxyHeaders(incoming, secret, "", true);
   assert.equal(onVercel.get("x-forwarded-for"), "198.51.100.20");
@@ -141,6 +151,7 @@ test("proxy headers follow MCP_OAUTH_PROXY_SECRET and drop a caller marker", () 
     upgrade: "websocket",
     te: "trailers",
     trailer: "Expires",
+    "set-cookie": "__cf_bm=abc; HttpOnly",
     "access-control-allow-origin": "*",
     "x-middleware-rewrite": "https://fn.example/mcp-server",
     "x-sb-oauth-proxy": secret,
@@ -155,6 +166,7 @@ test("proxy headers follow MCP_OAUTH_PROXY_SECRET and drop a caller marker", () 
   assert.equal(echoed.get("upgrade"), null);
   assert.equal(echoed.get("te"), null);
   assert.equal(echoed.get("trailer"), null);
+  assert.equal(echoed.get("set-cookie"), null);
   assert.equal(echoed.get("access-control-allow-origin"), "*");
   assert.equal(echoed.get("x-middleware-rewrite"), null);
   assert.equal(echoed.get("x-sb-oauth-proxy"), null);
@@ -344,6 +356,13 @@ test("a 302 Location reaches the client unchanged", async () => {
     assert.equal(proxySource.includes("NextResponse.rewrite"), false);
     const verify = readFileSync(new URL("../scripts/verify-g2.sh", import.meta.url), "utf8");
     assert.match(verify, /this script cannot print the IP the function stored/);
+    const proof = readFileSync(new URL("../docs/verify-g2-preview.md", import.meta.url), "utf8");
+    assert.match(proof, /MCP_OAUTH_PROXY_SECRET/);
+    assert.match(proof, /at least 32 characters/);
+    assert.match(proof, /x-real-ip: 203\.0\.113\.99/);
+    assert.match(proof, /ip-proof-b/);
+    assert.match(proof, /must equal label A/);
+    assert.match(proof, /must differ from label A/);
     assert.match(verify, /MCP SSE streamed through the fetch proxy/);
     assert.match(verify, /EXPECT_DEPLOYED=1 requires content-type text\/event-stream/);
     assert.match(verify, /redirect Location reached the client unchanged/);
@@ -425,4 +444,48 @@ test("an SSE upstream streams the first event before the server finishes", async
     releaseSecond();
     server.close();
   }
+});
+
+test("upstream headers time out with a clean 504 and an SSE body stays open", async () => {
+  const hung = createServer(() => {});
+  const hungUrl = await listen(hung);
+  try {
+    await assert.rejects(() => fetchUpstream(hungUrl, { method: "GET" }, 80), (error) => {
+      assert.equal(isGatewayTimeout(error), true);
+      assert.equal(error.message, "gateway_timeout");
+      assert.equal(String(error.message).includes(hungUrl), false);
+      return true;
+    });
+  } finally {
+    hung.close();
+  }
+
+  let releaseSecond = () => {};
+  const second = new Promise((resolve) => {
+    releaseSecond = resolve;
+  });
+  const server = createServer((req, res) => {
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    res.write("data: one\n\n");
+    second.then(() => res.end("data: two\n\n"));
+  });
+  const url = await listen(server);
+  try {
+    const response = await fetchUpstream(url, { headers: { accept: "text/event-stream" } }, 80);
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    const reader = response.body.getReader();
+    const first = await reader.read();
+    assert.equal(first.done, false);
+    assert.match(Buffer.from(first.value).toString(), /data: one/);
+    releaseSecond();
+    await reader.cancel();
+  } finally {
+    releaseSecond();
+    server.close();
+  }
+
+  const proxySource = readFileSync(new URL("../proxy.ts", import.meta.url), "utf8");
+  assert.match(proxySource, /status: 504/);
+  assert.match(proxySource, /error: "gateway_timeout"/);
+  assert.equal(proxySource.includes("geczbtsjfbvfukdzdemr"), false);
 });

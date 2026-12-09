@@ -69,7 +69,7 @@ else
   echo "    body: $(head -c 220 "$tmpdir/realip.body" | tr '\n' ' ')"
 fi
 
-echo "note: this script cannot print the IP the function stored. The function does not echo it. It hashes the address into an ip_ label for the rate-limit bucket, and the rate-limit log records that label only when a check fails, not the raw IP. An echo route would publish visitor IPs and still would not be the function's view, so none was added. On a preview, the check above is that a forged x-real-ip is absent from the response."
+echo "note: this script cannot print the IP the function stored. The function does not echo it. It hashes the address into an ip_ label for the rate-limit bucket. An echo route would publish visitor IPs and still would not be the function's view, so none was added. On a preview, the check above is that a forged x-real-ip is absent from the response. The ip_ label comparison is docs/verify-g2-preview.md. Set MCP_OAUTH_PROXY_SECRET (32+ characters, the same value on the site and the function) first."
 
 encoding_ok() {
   local name="$1"
