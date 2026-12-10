@@ -133,21 +133,28 @@
 
     // Same rule as lib/oauth-consent.mjs safeConsentNext. Only the consent
     // page may be a return target, so this cannot become an open redirect.
+    // The module is the site's own copy of @supabase/supabase-js@2.49.4.
+    // The consent page CSP is frame-ancestors only and does not set script-src.
+    function consentReturnPath(raw, origin){
+      if(typeof raw !== 'string' || raw.length === 0 || raw.length > 2048) return '';
+      if(/[\u0000-\u001F\u007F]/.test(raw)) return '';
+      if(raw.indexOf('\\') !== -1 || raw.indexOf('://') !== -1) return '';
+      if(!raw.startsWith('/oauth/consent') || raw.startsWith('//')) return '';
+      const pathPart = raw.split('?')[0].split('#')[0];
+      if(/%(?:25)*(?:2f|5c)/i.test(pathPart)) return '';
+      try {
+        const u = new URL(raw, origin);
+        if(u.origin !== origin || u.pathname !== '/oauth/consent') return '';
+        return u.pathname + u.search;
+      } catch(_){ return ''; }
+    }
+
     function appleOAuthRedirectTo(origin, nextRaw){
       let base;
       try { base = new URL(origin); }
       catch(_){ return ''; }
       if(base.protocol !== 'https:' && base.protocol !== 'http:') return '';
-      const next = (function(raw){
-        if(!raw || raw.length > 2048) return '';
-        if(!raw.startsWith('/oauth/consent') || raw.startsWith('//')) return '';
-        if(raw.indexOf('\\') !== -1 || raw.indexOf('://') !== -1 || raw.indexOf('\n') !== -1 || raw.indexOf('\r') !== -1) return '';
-        try {
-          const u = new URL(raw, base.origin);
-          if(u.origin !== base.origin || u.pathname !== '/oauth/consent') return '';
-          return u.pathname + u.search;
-        } catch(_){ return ''; }
-      })(nextRaw);
+      const next = consentReturnPath(typeof nextRaw === 'string' ? nextRaw : '', base.origin);
       const url = new URL('/dashboard', base.origin);
       if(next) url.searchParams.set('next', next);
       if(url.origin !== base.origin) return '';
@@ -155,10 +162,17 @@
     }
 
     async function supabaseBrowser(){
-      const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');
+      const { createClient } = await import("/vendor/supabase-js-2.49.4.mjs");
       return createClient(SUPABASE_URL, ANON, {
         auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true },
       });
+    }
+
+    async function dropSupabaseCopy(supabase){
+      const ref = new URL(supabase.supabaseUrl).hostname.split('.')[0];
+      const key = 'sb-' + ref + '-auth-token';
+      localStorage.removeItem(key);
+      localStorage.removeItem(key + '-code-verifier');
     }
 
     async function adoptAppleSession(){
@@ -173,6 +187,7 @@
         refresh_token: session.refresh_token,
         email: session.user && session.user.email,
       });
+      await dropSupabaseCopy(supabase);
       const clean = new URL(location.href);
       clean.hash = '';
       clean.searchParams.delete('code');
@@ -180,15 +195,7 @@
     }
 
     function consentNext(){
-      const raw = new URLSearchParams(location.search).get('next');
-      if(!raw || raw.length > 2048) return '';
-      if(!raw.startsWith('/oauth/consent') || raw.startsWith('//')) return '';
-      if(raw.indexOf('\\') !== -1 || raw.indexOf('://') !== -1 || raw.indexOf('\n') !== -1 || raw.indexOf('\r') !== -1) return '';
-      try {
-        const u = new URL(raw, location.origin);
-        if(u.origin !== location.origin || u.pathname !== '/oauth/consent') return '';
-        return u.pathname + u.search;
-      } catch(_){ return ''; }
+      return consentReturnPath(new URLSearchParams(location.search).get('next') || '', location.origin);
     }
 
     function show(view){
@@ -291,7 +298,14 @@
       else { $('key-err').textContent=(r.data&&r.data.error)||'Could not regenerate.'; $('key-err').style.display='block'; }
     });
 
-    $('signout-btn').addEventListener('click', ()=>{ clearSession(); show('signin'); });
+    $('signout-btn').addEventListener('click', async ()=>{
+      clearSession();
+      try {
+        const supabase = await supabaseBrowser();
+        await dropSupabaseCopy(supabase);
+      } catch(_){}
+      show('signin');
+    });
 
     async function copy(text, btnId, label){
       try{ await navigator.clipboard.writeText(text); }
