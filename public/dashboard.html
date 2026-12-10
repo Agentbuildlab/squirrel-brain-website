@@ -36,6 +36,10 @@
     button.primary{width:100%;margin-top:24px;padding:15px;font-size:16px;font-weight:800;color:#fff;background:var(--orange);border:none;border-radius:12px;cursor:pointer}
     button.primary:hover:not(:disabled){opacity:.9}
     button.primary:disabled{opacity:.55;cursor:not-allowed}
+    button.apple-btn{width:100%;margin-top:14px;min-height:44px;padding:12px 16px;font-size:16px;font-weight:600;font-family:var(--font);background:#000;color:#fff;border:1px solid #000;border-radius:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    button.apple-btn:hover:not(:disabled){opacity:.92}
+    button.apple-btn:disabled{opacity:.55;cursor:not-allowed}
+    button.apple-btn svg{display:block;flex:none}
     .msg{margin-top:16px;padding:12px 14px;border-radius:10px;font-size:14px;display:none}
     .msg.error{display:block;background:#fdeaea;border:1px solid #e9a8a8;color:#a12626}
     .foot{text-align:center;margin-top:22px;font-size:14px;color:var(--muted)}
@@ -81,6 +85,7 @@
         <button class="primary" id="signin-btn" type="submit">Sign in</button>
         <div class="msg error" id="signin-err"></div>
       </form>
+      <button class="apple-btn" id="apple-btn" type="button"><svg viewBox="0 0 14 17" width="14" height="17" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 5.7c-.1.1-1.8 1-1.8 3.1 0 2.4 2.1 3.2 2.2 3.3-.1.2-.3 1.1-1.1 2.2-.7.9-1.4 1.8-2.5 1.8s-1.4-.6-2.6-.6-1.6.6-2.6.6-1.9-1-2.6-1.9C1.2 12.6.4 10.3.4 8.1c0-3.1 2-4.7 4-4.7 1.1 0 2 .6 2.6.6s1.7-.7 2.9-.6c.5 0 1.9.2 2.8 1.5zM9.7 2.4c.5-.6.9-1.5.8-2.4-.8 0-1.7.5-2.2 1.2-.5.6-.9 1.5-.8 2.3.9.1 1.7-.4 2.2-1.1z"/></svg>Sign in with Apple</button>
     </div>
     <p class="foot">No account yet? <a href="/signup">Sign up &amp; get a key</a></p>
   </div>
@@ -128,6 +133,52 @@
 
     // Same rule as lib/oauth-consent.mjs safeConsentNext. Only the consent
     // page may be a return target, so this cannot become an open redirect.
+    function appleOAuthRedirectTo(origin, nextRaw){
+      let base;
+      try { base = new URL(origin); }
+      catch(_){ return ''; }
+      if(base.protocol !== 'https:' && base.protocol !== 'http:') return '';
+      const next = (function(raw){
+        if(!raw || raw.length > 2048) return '';
+        if(!raw.startsWith('/oauth/consent') || raw.startsWith('//')) return '';
+        if(raw.indexOf('\\') !== -1 || raw.indexOf('://') !== -1 || raw.indexOf('\n') !== -1 || raw.indexOf('\r') !== -1) return '';
+        try {
+          const u = new URL(raw, base.origin);
+          if(u.origin !== base.origin || u.pathname !== '/oauth/consent') return '';
+          return u.pathname + u.search;
+        } catch(_){ return ''; }
+      })(nextRaw);
+      const url = new URL('/dashboard', base.origin);
+      if(next) url.searchParams.set('next', next);
+      if(url.origin !== base.origin) return '';
+      return url.toString();
+    }
+
+    async function supabaseBrowser(){
+      const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');
+      return createClient(SUPABASE_URL, ANON, {
+        auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true },
+      });
+    }
+
+    async function adoptAppleSession(){
+      const returning = location.hash.indexOf('access_token=') !== -1 || location.search.indexOf('code=') !== -1;
+      if(!returning) return;
+      const supabase = await supabaseBrowser();
+      const { data } = await supabase.auth.getSession();
+      const session = data && data.session;
+      if(!session || !session.access_token || !session.refresh_token) return;
+      saveSession({
+        access_token: session.access_token,
+        refresh_token: session.refresh_token,
+        email: session.user && session.user.email,
+      });
+      const clean = new URL(location.href);
+      clean.hash = '';
+      clean.searchParams.delete('code');
+      history.replaceState(null, '', clean.pathname + clean.search);
+    }
+
     function consentNext(){
       const raw = new URLSearchParams(location.search).get('next');
       if(!raw || raw.length > 2048) return '';
@@ -191,6 +242,21 @@
       renderKey(r.data);
     }
 
+    $('apple-btn').addEventListener('click', async ()=>{
+      const err = $('signin-err'); err.style.display='none';
+      const btn = $('apple-btn'); btn.disabled=true;
+      try{
+        const supabase = await supabaseBrowser();
+        const redirectTo = appleOAuthRedirectTo(location.origin, new URLSearchParams(location.search).get('next'));
+        const { error } = await supabase.auth.signInWithOAuth({ provider: "apple", options: { redirectTo } });
+        if(error) throw error;
+      }catch(ex){
+        err.textContent = ex.message || 'Could not start Sign in with Apple.';
+        err.style.display='block';
+        btn.disabled=false;
+      }
+    });
+
     // sign in
     $('signin-form').addEventListener('submit', async (e)=>{
       e.preventDefault();
@@ -235,6 +301,7 @@
 
     // boot
     (async ()=>{
+      try { await adoptAppleSession(); } catch(_){ }
       const back = consentNext();
       if(back){
         const sub = document.querySelector('#signin-view .sub');

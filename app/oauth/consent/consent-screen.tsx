@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import {
   DASHBOARD_SESSION_KEY,
+  CONSENT_LINK_EXPIRED,
   consentDetailsFromJson,
   dashboardSignInUrl,
   isConsentRequestId,
+  isExpiredConsentLookup,
   isLoginRequired,
   isSafeOAuthRedirect,
   isValidRedirectHost,
@@ -19,6 +21,7 @@ type Session = NonNullable<ReturnType<typeof readDashboardSession>>;
 type Phase =
   | { kind: "boot" }
   | { kind: "need-request" }
+  | { kind: "expired" }
   | { kind: "redirecting" }
   | {
       kind: "ready";
@@ -90,7 +93,7 @@ export default function ConsentScreen() {
     }
     let cancelled = false;
     (async () => {
-      const { body, session: current } = await authorized(
+      const { body, status, session: current } = await authorized(
         session,
         `/api/oauth/consent?request_id=${encodeURIComponent(requestId)}`,
         { method: "GET", headers: { accept: "application/json" } },
@@ -98,6 +101,10 @@ export default function ConsentScreen() {
       if (cancelled) return;
       if (isLoginRequired(body)) {
         sendToSignIn();
+        return;
+      }
+      if (isExpiredConsentLookup(status, body)) {
+        setPhase({ kind: "expired" });
         return;
       }
       const details = consentDetailsFromJson(body);
@@ -216,6 +223,15 @@ function ConsentBody({
     case "boot":
     case "redirecting":
       return <p className="text-muted">Loading…</p>;
+    case "expired":
+      return (
+        <>
+          <h1 className="font-display text-3xl font-extrabold tracking-tight">{CONSENT_LINK_EXPIRED}</h1>
+          <button type="button" className="mt-6 rounded-xl bg-accent px-5 py-3 font-extrabold text-white disabled:opacity-60" disabled>
+            Approve
+          </button>
+        </>
+      );
     case "need-request":
       return (
         <>
