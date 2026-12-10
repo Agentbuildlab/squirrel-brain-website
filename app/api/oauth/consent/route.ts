@@ -26,9 +26,10 @@ async function forward(upstream: Response): Promise<Response> {
   return new Response(text.slice(0, 65536), { status: upstream.status, headers });
 }
 
-// GET is the non-consuming request-details lookup. The merged handler does not
-// implement it yet and returns 405 without burning the grant. POST with
-// approve other than true is a deny, so this route never forwards a lookup as POST.
+// GET forwards the non-consuming details lookup. The function returns
+// client_name and redirect_host, or 400 invalid_request when the request is
+// missing, expired, or already used. POST with approve other than true is a
+// deny, so this route never forwards a lookup as POST.
 function upstreamHeaders(req: NextRequest, extras: Record<string, string>): Headers {
   const onVercel = process.env.VERCEL === "1";
   const requestIp = onVercel ? (req as NextRequest & { ip?: string }).ip ?? "" : "";
