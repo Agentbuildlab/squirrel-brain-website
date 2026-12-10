@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   DASHBOARD_SESSION_KEY,
   CONSENT_LINK_EXPIRED,
+  CONSENT_LINK_INVALID,
   consentDetailsFromJson,
   dashboardSignInUrl,
   isConsentRequestId,
@@ -22,6 +23,7 @@ type Phase =
   | { kind: "boot" }
   | { kind: "need-request" }
   | { kind: "expired" }
+  | { kind: "invalid-link" }
   | { kind: "redirecting" }
   | {
       kind: "ready";
@@ -80,9 +82,13 @@ export default function ConsentScreen() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const requestId = params.get("request_id") ?? "";
-    if (!isConsentRequestId(requestId)) {
+    const requestId = params.get("request_id");
+    if (requestId === null || requestId === "") {
       setPhase({ kind: "need-request" });
+      return;
+    }
+    if (!isConsentRequestId(requestId)) {
+      setPhase({ kind: "invalid-link" });
       return;
     }
     const session = readDashboardSession(localStorage);
@@ -227,6 +233,15 @@ function ConsentBody({
       return (
         <>
           <h1 className="font-display text-3xl font-extrabold tracking-tight">{CONSENT_LINK_EXPIRED}</h1>
+          <button type="button" className="mt-6 rounded-xl bg-accent px-5 py-3 font-extrabold text-white disabled:opacity-60" disabled>
+            Approve
+          </button>
+        </>
+      );
+    case "invalid-link":
+      return (
+        <>
+          <h1 className="font-display text-3xl font-extrabold tracking-tight">{CONSENT_LINK_INVALID}</h1>
           <button type="button" className="mt-6 rounded-xl bg-accent px-5 py-3 font-extrabold text-white disabled:opacity-60" disabled>
             Approve
           </button>
