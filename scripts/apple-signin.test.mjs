@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createServer } from "node:http";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import {
@@ -88,16 +90,81 @@ test("the dashboard loads supabase-js from the site, not a third-party CDN", () 
   assert.match(vendor, /@supabase\/supabase-js@2\.49\.4/);
 });
 
-test("Apple return and Sign out drop the supabase-js copy of the session", async () => {
-  const drop = inlineFunction(dashboardSource(), "dropSupabaseCopy");
-  const calls = [];
-  await drop({ auth: { signOut: async (opts) => calls.push(opts) } });
-  assert.deepEqual(calls, [{ scope: "local" }]);
-  const page = dashboardSource();
-  const adopt = page.slice(page.indexOf("async function adoptAppleSession"), page.indexOf("function consentNext"));
-  const signOut = page.slice(page.indexOf("$('signout-btn')"), page.indexOf("async function copy"));
-  assert.match(adopt, /dropSupabaseCopy\(supabase\)/);
-  assert.match(signOut, /dropSupabaseCopy\(supabase\)/);
+test("Apple session adoption does not call /auth/v1/logout", async () => {
+  const requests = [];
+  const server = createServer((req, res) => {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end("{}");
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const { port } = server.address();
+  const store = new Map();
+  const memoryStorage = {
+    getItem(key) { return store.has(key) ? store.get(key) : null; },
+    setItem(key, value) { store.set(key, String(value)); },
+    removeItem(key) { store.delete(key); },
+    clear() { store.clear(); },
+    key(index) { return [...store.keys()][index] ?? null; },
+    get length() { return store.size; },
+  };
+  const previousStorage = globalThis.localStorage;
+  const previousFetch = globalThis.fetch;
+  globalThis.localStorage = memoryStorage;
+  const refresh = "refresh-keep";
+  const storageKey = "sb-geczbtsjfbvfukdzdemr-auth-token";
+  localStorage.setItem(storageKey, JSON.stringify({
+    access_token: "access-token-value",
+    refresh_token: refresh,
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    expires_in: 3600,
+    token_type: "bearer",
+    user: { id: "user-1", aud: "authenticated", role: "authenticated", email: "a@example.com" },
+  }));
+  localStorage.setItem(storageKey + "-code-verifier", "verifier-value");
+  localStorage.setItem("sb_dash_session", JSON.stringify({
+    access_token: "access-token-value",
+    refresh_token: refresh,
+    email: "a@example.com",
+  }));
+  globalThis.fetch = async (input, init) => {
+    const raw = typeof input === "string" ? input : input.url;
+    const url = new URL(raw);
+    const method = ((init && init.method) || (typeof input !== "string" && input.method) || "GET").toUpperCase();
+    requests.push(method + " " + url.pathname + url.search);
+    url.protocol = "http:";
+    url.host = "127.0.0.1:" + port;
+    return previousFetch(url, init);
+  };
+  try {
+    const { createClient } = await import("../public/vendor/supabase-js-2.49.4.mjs");
+    const client = createClient("https://geczbtsjfbvfukdzdemr.supabase.co", "public-anon-key", {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+        flowType: "pkce",
+        storage: memoryStorage,
+      },
+    });
+    await client.auth.getSession();
+    requests.length = 0;
+    const drop = inlineFunction(dashboardSource(), "dropSupabaseCopy");
+    await drop(client);
+    assert.deepEqual(requests.filter((line) => line.includes("/logout")), []);
+    assert.equal(localStorage.getItem(storageKey), null);
+    assert.equal(localStorage.getItem(storageKey + "-code-verifier"), null);
+    assert.equal(JSON.parse(localStorage.getItem("sb_dash_session")).refresh_token, refresh);
+    const page = dashboardSource();
+    const adopt = page.slice(page.indexOf("async function adoptAppleSession"), page.indexOf("function consentNext"));
+    assert.match(adopt, /dropSupabaseCopy\(supabase\)/);
+    assert.equal(adopt.includes("signOut"), false);
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousStorage === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previousStorage;
+    server.close();
+  }
 });
 
 test("the inline consent return path rejects hostile next values", () => {

@@ -169,7 +169,10 @@
     }
 
     async function dropSupabaseCopy(supabase){
-      await supabase.auth.signOut({ scope: "local" });
+      const ref = new URL(supabase.supabaseUrl).hostname.split('.')[0];
+      const key = 'sb-' + ref + '-auth-token';
+      localStorage.removeItem(key);
+      localStorage.removeItem(key + '-code-verifier');
     }
 
     async function adoptAppleSession(){
