@@ -7,6 +7,8 @@ import {
   CONSENT_LINK_EXPIRED,
   CONSENT_LINK_INVALID,
   appleOAuthRedirectTo,
+  consentFailureDisablesApprove,
+  consentFailureMessage,
   isExpiredConsentLookup,
 } from "../lib/oauth-consent.mjs";
 
@@ -57,6 +59,20 @@ test("an expired consent request explains itself and disables Approve", () => {
   assert.match(screen, /CONSENT_LINK_EXPIRED/);
   assert.match(screen, /kind: "expired"/);
   assert.match(screen, /<button[^>]*disabled[^>]*>\s*Approve\s*<\/button>/);
+});
+
+test("request_expired is the expired screen and unknown codes disable Approve", () => {
+  assert.equal(isExpiredConsentLookup(400, { error: "request_expired" }), true);
+  assert.equal(isExpiredConsentLookup(400, { error: "invalid_request" }), true);
+  assert.equal(consentFailureMessage(400, { error: "request_expired" }), CONSENT_LINK_EXPIRED);
+  assert.equal(consentFailureMessage(400, { error: "invalid_request" }), CONSENT_LINK_EXPIRED);
+  assert.equal(consentFailureDisablesApprove(400, { error: "totally_unknown" }), true);
+  assert.equal(consentFailureDisablesApprove(400, { error: "request_expired" }), true);
+  assert.notEqual(consentFailureMessage(400, { error: "totally_unknown" }), "totally_unknown");
+  assert.equal(consentFailureMessage(400, { error: "totally_unknown" }).includes("_"), false);
+  const screen = readFileSync(new URL("../app/oauth/consent/consent-screen.tsx", import.meta.url), "utf8");
+  assert.match(screen, /consentFailureMessage\(status, body\)/);
+  assert.equal(/typeof body\.error === "string" \? body\.error/.test(screen), false);
 });
 
 function dashboardSource() {

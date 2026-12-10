@@ -6,6 +6,8 @@ import {
   CONSENT_LINK_EXPIRED,
   CONSENT_LINK_INVALID,
   consentDetailsFromJson,
+  consentFailureDisablesApprove,
+  consentFailureMessage,
   dashboardSignInUrl,
   isConsentRequestId,
   isExpiredConsentLookup,
@@ -113,6 +115,17 @@ export default function ConsentScreen() {
         setPhase({ kind: "expired" });
         return;
       }
+      if (consentFailureDisablesApprove(status, body)) {
+        setPhase({
+          kind: "ready",
+          session: current,
+          clientName: null,
+          redirectHost: null,
+          redirectUri: null,
+          detailNote: consentFailureMessage(status, body),
+        });
+        return;
+      }
       const details = consentDetailsFromJson(body);
       if (cancelled) return;
       setPhase({
@@ -155,13 +168,17 @@ export default function ConsentScreen() {
       redirectUri: phase.redirectUri,
     });
     try {
-      const { body, session } = await authorized(phase.session, "/api/oauth/consent", {
+      const { body, status, session } = await authorized(phase.session, "/api/oauth/consent", {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify({ request_id: requestId, approve }),
       });
       if (isLoginRequired(body)) {
         sendToSignIn();
+        return;
+      }
+      if (isExpiredConsentLookup(status, body)) {
+        setPhase({ kind: "expired" });
         return;
       }
       const redirectTo = body.redirect_to;
@@ -173,17 +190,18 @@ export default function ConsentScreen() {
         allowed = approve ? redirectToMatchesDisplayedHost(redirectTo, phase.redirectHost) : true;
       }
       if (!allowed || typeof redirectTo !== "string") {
+        const blocksApprove = consentFailureDisablesApprove(status, body);
         const message = approve && safe
           ? "The return site does not match the site shown above."
-          : typeof body.error === "string" ? body.error : "The approval service did not return a redirect.";
-        setError(message);
+          : consentFailureMessage(status, body);
+        setError(blocksApprove ? null : message);
         setPhase({
           kind: "ready",
           session,
           clientName: phase.clientName,
           redirectHost: phase.redirectHost,
           redirectUri: phase.redirectUri,
-          detailNote: phase.detailNote,
+          detailNote: blocksApprove ? message : phase.detailNote,
         });
         return;
       }
