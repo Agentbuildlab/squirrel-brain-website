@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/pageMeta";
 const H1 = "Can an AI agent put events and alarms on my iPhone?";
 
 export const metadata = pageMeta(
-  `${H1} | Squirrel Brain`,
+  "AI Agent Events and Alarms on iPhone | Squirrel Brain",
   "Yes. An AI agent can put a calendar event and an alarm on your iPhone through Squirrel Brain, using a personal API key.",
   "/ai-agent-schedule-reminders-iphone",
 );

@@ -11,7 +11,7 @@ const CHECKED = "October 14, 2026";
 export const metadata: Metadata = {
   title: { absolute: "Squirrel Brain vs reminder-call apps" },
   description:
-    "A factual comparison of Squirrel Brain with Zangy, Callme, ToDoCall, ReminderCall, and FocusCall. Only published product facts. The Squirrel Brain call vibrates on silent; the alarm rings through silent.",
+    "Squirrel Brain compared with Zangy, Callme, ToDoCall, ReminderCall, and FocusCall, using published facts. Calls vibrate on silent; alarms ring through silent.",
   alternates: { canonical: PATH },
   robots: { index: true, follow: true },
   openGraph: {

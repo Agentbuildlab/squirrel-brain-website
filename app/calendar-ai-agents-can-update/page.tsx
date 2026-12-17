@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/pageMeta";
 const H1 = "Is there a calendar AI agents can update on their own?";
 
 export const metadata = pageMeta(
-  `${H1} | Squirrel Brain`,
+  "Calendar AI Agents Can Update | Squirrel Brain",
   "Yes. Squirrel Brain is a calendar and reminder app for iPhone that an AI agent can read and update on its own with a personal API key.",
   "/calendar-ai-agents-can-update",
 );

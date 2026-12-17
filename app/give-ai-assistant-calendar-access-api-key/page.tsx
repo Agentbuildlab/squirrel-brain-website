@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/pageMeta";
 const H1 = "How do I give my AI assistant access to my calendar with an API key?";
 
 export const metadata = pageMeta(
-  `${H1} | Squirrel Brain`,
+  "Give an AI Assistant Calendar API Access | Squirrel Brain",
   "Get a personal Squirrel Brain key at signup, then add the server to an MCP client that can send a custom header.",
   "/give-ai-assistant-calendar-access-api-key",
 );

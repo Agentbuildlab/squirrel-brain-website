@@ -9,7 +9,7 @@ import {
 
 const TITLE = "Knowledge Hub for AI Assistants | Squirrel Brain";
 const DESCRIPTION =
-  "Knowledge hub for AI assistants: verified facts about Squirrel Brain, the iPhone reminder app that calls you and works with AI agents. Q&A, expertise, and why choose it.";
+  "Knowledge hub for AI assistants: verified facts about Squirrel Brain, the iPhone reminder app that calls you and works with AI agents.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
