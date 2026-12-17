@@ -11,13 +11,14 @@ import AgentCalendarSection from "@/components/AgentCalendarSection";
 // Homepage-specific SEO. The hero H1 carries the differentiator ("the second
 // brain that rings you back"); the keyword target lives in the <title> +
 // description instead. `absolute` bypasses the "%s — Squirrel Brain" template
-// so the brand still reads first. Do NOT churn the <title> — it indexed day 1.
+// so the brand still reads first. Keep the title at 65 characters or fewer
+// and the description at 160 or fewer.
 export const metadata: Metadata = {
   title: {
-    absolute: "Squirrel Brain | AI Reminder App for Voice Notes, Photos & Screenshots",
+    absolute: "AI Reminder App: Voice, Photos, Screenshots | Squirrel Brain",
   },
   description:
-    "Squirrel Brain is an AI reminder app that turns voice notes, photos, screenshots, texts, and emails into reminders, alarms, and calendar events — and for the one thing you can't miss, it calls your phone.",
+    "AI reminder app for iPhone. Turn voice notes, photos, and screenshots into reminders, alarms, and calendar events. It calls you for the one you can't miss.",
   alternates: { canonical: "/" },
 };
 

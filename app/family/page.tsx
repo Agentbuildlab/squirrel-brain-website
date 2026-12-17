@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import CallDemoSection from "@/components/CallDemoSection";
@@ -12,7 +13,7 @@ import ProofSection from "@/components/ProofSection";
 export const metadata: Metadata = {
   title: "For the Family",
   description:
-    "Squirrel Brain for busy parents. Snap a soccer schedule and get every game as an alarm. Receipts, pix boards, morning brief with weather and a joke — all organised.",
+    "Squirrel Brain for busy parents. Snap a soccer schedule and get every game as an alarm, plus receipts, pix boards, and a morning brief.",
   alternates: { canonical: "/family" },
 };
 
@@ -71,10 +72,13 @@ export default function FamilyPage() {
               </FadeIn>
               <FadeIn immediate delay={0.15}>
                 <p className="text-lg text-muted leading-relaxed mb-8 max-w-lg">
-                  Snap schedules, receipts, permission slips, and meds. Your squirrel
-                  reads every photo, sets every alarm, and reminds you before anything
-                  slips. Reads every calendar already on your iPhone — nothing new to
-                  connect.
+                  Snap schedules, receipts, permission slips, and meds. The{" "}
+                  <Link href="/reminder-app-for-parents" className="text-accent font-semibold underline underline-offset-4">
+                    reminder app for busy parents
+                  </Link>{" "}
+                  covers the school pile. Your squirrel reads every photo, sets every
+                  alarm, and reminds you before anything slips. Reads every calendar
+                  already on your iPhone — nothing new to connect.
                 </p>
               </FadeIn>
               <FadeIn immediate delay={0.18}>

@@ -7,7 +7,7 @@ import FadeIn from "@/components/FadeIn";
 export const metadata: Metadata = {
   title: "Agent skills that can call their human",
   description:
-    "Free Squirrel Brain agent skills for human escalation: place a clear phone call, listen for the answer, route it back to the right task, and verify follow-through.",
+    "Free Squirrel Brain agent skills. Place a phone call, listen for the answer, route it to the right task, and verify the follow-through.",
   alternates: { canonical: "/skills" },
 };
 

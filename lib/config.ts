@@ -15,7 +15,7 @@ export const APP_STORE_LISTING_LIVE = true;
 export const SITE_NAME = "Squirrel Brain";
 export const SITE_TAGLINE = "Speak it. Snap it. Stash it.";
 export const SITE_DESCRIPTION =
-  "Squirrel Brain turns voice notes, photos, screenshots, texts, and emails into reminders, alarms, notes, and calendar events — so busy people don't forget what matters.";
+  "Squirrel Brain turns voice notes, photos, screenshots, texts, and emails into reminders, alarms, and calendar events so you don't forget what matters.";
 
 export const POSTHOG_KEY = "phc_mtTXNiTrgfZWWnh6akwidh82ZNnWM2zrdFxjw8MYUC2B";
 export const POSTHOG_HOST = "https://us.i.posthog.com";

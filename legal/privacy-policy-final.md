@@ -1,8 +1,8 @@
 # Privacy Policy — Squirrel Brain
 
 Effective Date: October 4, 2026
-Last Updated: November 30, 2026
-Version: 3.4
+Last Updated: December 17, 2026
+Version: 3.5
 
 ---
 
@@ -34,9 +34,8 @@ We respond to all privacy inquiries within 30 days.
 
 This Privacy Policy applies to:
 
-- All users of the Squirrel Brain iOS application
+- All users of the Squirrel Brain iOS application, which is free to download on the Apple App Store, with optional Plus at $14.99 per month and a 1-week free trial for new subscribers
 - Visitors to squirrelbrainapp.com
-- Users who signed up for the pre-launch waitlist
 
 Age restriction. Squirrel Brain is available only to users age 18 and older; it is not directed at, marketed to, or intended for use by children or teens under 18. We do not knowingly collect personal information from anyone under 18, and we do not offer a parental-consent pathway for younger users. If you believe a person under 18 has provided us personal information, contact us immediately at hello@squirrelbrainapp.com and we will delete it. See our Terms of Use Section 2.1 for the full eligibility requirement.
 
@@ -117,7 +116,6 @@ We collect your email address when you:
 
 - Sign in with Apple (Apple may provide your actual address or a privacy relay address)
 - Enable the Daily Brief feature (morning summary, 4 PM nudge, and all-clear emails)
-- Sign up for the pre-launch waitlist on squirrelbrainapp.com
 
 We use Resend to deliver all transactional and Daily Brief emails. Your email address is shared with Resend for this purpose. See Section 5.6.
 
@@ -157,7 +155,6 @@ This information is used to maintain, improve, and debug the app. We do not link
 When you visit squirrelbrainapp.com:
 
 - Standard web server logs (IP address, browser type, referrer, page visited, timestamp) may be collected by our hosting provider (Vercel)
-- If you submit the waitlist form, your email is stored in Supabase for pre-launch communications
 - Ahrefs Web Analytics is active on squirrelbrainapp.com. It counts page views and traffic sources without cookies and without collecting personal information beyond what any web request carries (such as IP address and browser type).
 - PostHog analytics are active on squirrelbrainapp.com (activated May 27, 2026). PostHog collects anonymized usage events — pages visited, button clicks, session data. PostHog is configured to build profiles only for identified users, meaning anonymous visitors are not profiled. No note content, voice recordings, or personal account data is collected via the website analytics. See Section 5.8 for more on PostHog data practices.
 
@@ -200,7 +197,7 @@ Our App Store privacy label lists the data types below. All of them except Produ
 | Authentication and account management | Apple user ID, email | Performance of contract (Art. 6(1)(b)) |
 | Calendar event creation | Calendar access, extracted dates | Performance of contract + Consent (Art. 6(1)(a)/(b)) |
 | App quality improvement | Aggregated/anonymized patterns, crash logs | Legitimate interests (Art. 6(1)(f)) |
-| Pre-launch waitlist communications | Email (waitlist) | Consent (Art. 6(1)(a)) |
+| Optional Plus subscription status | App user ID and purchase status from Apple | Performance of contract (Art. 6(1)(b)) |
 | Analytics | Anonymous usage events | Legitimate interests / Consent (Art. 6(1)(a)/(f)) |
 | Legal compliance and fraud prevention | As required | Legal obligation (Art. 6(1)(c)) |
 
@@ -364,14 +361,13 @@ We retain personal information only as long as necessary for the purposes descri
 | Photos / image data | Until you delete the item or account | Deleted/anonymized within 30 days of account deletion |
 | Location tags | Until you delete the associated note or account | Deleted/anonymized within 30 days of account deletion |
 | Push notification tokens | Until you sign out or delete account | Deleted immediately on sign-out/deletion |
-| Email address | Until account deletion; waitlist emails until you unsubscribe or list is dissolved | Deleted/anonymized within 30 days of account deletion |
+| Email address | Until account deletion | Deleted/anonymized within 30 days of account deletion |
 | Calendar data | Not stored independently; transient cache cleared on logout | N/A |
 | Account identifiers (Apple user ID) | Until account deletion | Deleted within 30 days; may be retained longer if required by applicable law |
 | Analytics data | Up to 12 months | Not linked to your account, name or email, so it cannot be matched to an account deletion |
 | Crash logs | 90 days from generation | N/A |
 | Sign-in log (user ID, device ID, event type, app build) | 30 days from the event | Entries older than 30 days are removed automatically, whether or not the account is still active |
 | AI provider processing logs | Subject to OpenAI/Anthropic/Google/xAI API terms — see Section 5 | Per each provider's API terms |
-| Pre-launch waitlist emails | Until account created, list dissolved, or unsubscription | Deleted within 30 days of dissolution/unsubscription |
 
 We maintain an internal Records of Processing Activities documenting the business justification for the retention periods above, consistent with GDPR Article 5(1)(e) and Article 30.
 

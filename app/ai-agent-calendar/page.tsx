@@ -7,9 +7,9 @@ import { pageMeta } from "@/lib/pageMeta";
 
 const PATH = "/ai-agent-calendar";
 const ORIGIN = "https://squirrelbrainapp.com";
-const TITLE = "AI Agent Calendar: one your agent can update on its own | Squirrel Brain";
+const TITLE = "AI Agent Calendar Your Agent Can Update | Squirrel Brain";
 const DESCRIPTION =
-  "The calendar your AI agent can use on its own. A personal API key lets any MCP client read and update Squirrel Brain on iPhone. Available now on the App Store. Free to download; optional Plus is $14.99/month with a 1-week trial.";
+  "A calendar your AI agent can update. An API key lets MCP clients read and update Squirrel Brain on iPhone. Free to download; Plus is $14.99/month.";
 
 export const metadata = pageMeta(TITLE, DESCRIPTION, PATH);
 
@@ -166,6 +166,13 @@ export default function AiAgentCalendarPage() {
               <p className="mt-4 text-lg text-muted leading-relaxed">
                 ChatGPT on Business, Enterprise, and Edu plans can add a custom MCP server.
                 This page does not claim ChatGPT can send the X-API-Key header.
+                Short answers: a{" "}
+                <Link href="/calendar-ai-agents-can-update" className="text-accent font-semibold underline underline-offset-4">calendar AI agents can update</Link>,
+                a{" "}
+                <Link href="/calendar-mcp-server" className="text-accent font-semibold underline underline-offset-4">calendar with an MCP server</Link>,{" "}
+                <Link href="/give-ai-assistant-calendar-access-api-key" className="text-accent font-semibold underline underline-offset-4">calendar access with an API key</Link>,
+                and{" "}
+                <Link href="/ai-agent-schedule-reminders-iphone" className="text-accent font-semibold underline underline-offset-4">events and alarms an agent can put on your iPhone</Link>.
               </p>
             </article>
 

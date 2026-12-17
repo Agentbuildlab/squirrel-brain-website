@@ -10,10 +10,10 @@ export const metadata: Metadata = {
   // `absolute` bypasses the root "%s — Squirrel Brain" template. This title
   // already names the brand, so the template would append it a second time.
   title: {
-    absolute: "The MCP memory + delivery layer for your AI agents | Squirrel Brain",
+    absolute: "MCP Memory and Delivery for AI Agents | Squirrel Brain",
   },
   description:
-    "Squirrel Brain is an MCP server that gives your AI agents a persistent shared brain and a real line to your phone — set alarms, read your day, file what they find, and place an actual voice call. Works with Claude Code, Cursor, or any agent you run.",
+    "MCP server for AI agents. Shared memory and a phone line: set alarms, read your day, and place a voice call from Claude, Cursor, or any agent you run.",
   alternates: { canonical: "/mcp" },
 };
 

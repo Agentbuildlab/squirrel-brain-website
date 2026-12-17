@@ -1,7 +1,7 @@
-Terms of Use
+# Terms of Use
 
 Squirrel Brain
-Last Updated: November 30, 2026
+Last Updated: December 17, 2026
 Effective Date: October 4, 2026
 
 ---
@@ -117,9 +117,9 @@ Squirrel Brain includes a personalized AI assistant named "Pip." Pip is AI, not 
 
 The Share Extension allows you to save links and content from other iOS apps into your Link Stash and PixNote. You are responsible for ensuring you have the right to share content you ingest via the Share Extension. See Section 8 regarding your responsibilities for User Content.
 
-### 4.10 Pre-Launch Waitlist
+### 4.10 Availability and Price
 
-Submitting your email address at squirrelbrainapp.com constitutes consent to receive launch communications and updates. You may unsubscribe at any time.
+Squirrel Brain is available on the Apple App Store. The app is free to download. Optional Squirrel Brain Plus is $14.99 per month and includes a 1-week free trial for new subscribers. Apple bills the subscription. See Section 13.
 
 ---
 
@@ -390,13 +390,13 @@ All commercial email communications will comply with the U.S. CAN-SPAM Act and, 
 
 ## 13. SUBSCRIPTIONS AND PAYMENTS
 
-### 13.1 Free to Use at Launch
+### 13.1 Free to Download
 
-Squirrel Brain is free to use at launch. You do not need a subscription to use the App. Some features have usage limits that we may change. We will give notice in the App before we start requiring payment for a feature you currently use for free.
+Squirrel Brain is free to download on the Apple App Store. You can use the App without a subscription. Optional Squirrel Brain Plus is $14.99 per month and includes a 1-week free trial for new subscribers. Some features have usage limits that we may change. We will give notice in the App before we start requiring payment for a feature you currently use for free.
 
-### 13.2 Paid Plans (If Introduced)
+### 13.2 Optional Plus
 
-We may introduce optional paid plans in the future. If we do, they will be billed through Apple App Store In-App Purchases and governed by Apple's Media Services Terms and Conditions: https://www.apple.com/legal/internet-services/itunes/. We do not directly process payment card information. Pricing and plan details will be displayed in the App and on the App Store listing at the time of purchase.
+Squirrel Brain Plus is an optional subscription billed through Apple App Store In-App Purchases and governed by Apple's Media Services Terms and Conditions: https://www.apple.com/legal/internet-services/itunes/. We do not directly process payment card information. The current price is $14.99 per month with a 1-week free trial for new subscribers. Pricing and plan details are displayed in the App and on the App Store listing at the time of purchase.
 
 ### 13.3 Automatic Renewal Disclosure
 
@@ -414,7 +414,7 @@ Cancellation of a free trial: You must cancel at least 24 hours before the end o
 
 ### 13.4 Free Trials
 
-If a free trial is offered, the trial period and conditions will be disclosed at the time of sign-up. Unless you cancel at least 24 hours before the trial ends, your subscription will automatically begin and you will be charged. You may not receive a separate notice that your trial is ending.
+Squirrel Brain Plus includes a 1-week free trial for new subscribers. The trial period and conditions are also disclosed at the time of sign-up. Unless you cancel at least 24 hours before the trial ends, your subscription will automatically begin and you will be charged. You may not receive a separate notice that your trial is ending.
 
 ### 13.5 Refunds
 
@@ -426,7 +426,7 @@ You can view and manage your subscriptions at any time in your Apple ID account 
 
 ### 13.7 Future Pricing
 
-Squirrel Brain may introduce paid subscription plans or adjust pricing in the future. Any changes will be communicated with at least 30 days' notice and will not affect your current subscription period.
+Squirrel Brain may adjust the price of Plus or introduce other paid plans in the future. Any changes will be communicated with at least 30 days' notice and will not affect your current subscription period.
 
 ---
 

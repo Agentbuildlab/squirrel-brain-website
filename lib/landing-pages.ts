@@ -90,11 +90,11 @@ export const LANDING_PAGES: LandingPageData[] = [
   {
     slug: "ai-reminder-app",
     // Deliberately NOT a twin of the homepage <title> — the homepage owns
-    // "AI Reminder App for Voice Notes, Photos & Screenshots"; this page takes
-    // the iPhone-qualified head term so the two don't cannibalize each other.
-    title: "AI Reminder App for iPhone — From Capture to Done | Squirrel Brain",
+    // voice, photos, and screenshots; this page takes the iPhone-qualified
+    // head term so the two don't cannibalize each other.
+    title: "AI Reminder App for iPhone | Squirrel Brain",
     description:
-      "The AI reminder app for iPhone: speak it, snap it, or screenshot it, and Squirrel Brain turns it into the reminder, alarm, note, or calendar event — then follows through, with a real phone call for the one you can't miss.",
+      "AI reminder app for iPhone. Speak, snap, or screenshot it and Squirrel Brain makes a reminder, alarm, or calendar event, then calls you if you can't miss it.",
     eyebrow: "AI reminder app",
     h1: "The AI reminder app for everything you forget",
     subhead:
@@ -150,9 +150,9 @@ export const LANDING_PAGES: LandingPageData[] = [
     slug: "screenshot-to-reminder-app",
     // GSC: "alarm screenshot" / screenshot → alarm or reminder. The body already
     // says a screenshot becomes a reminder, calendar event, or loud alarm.
-    title: "Alarm Screenshot — Screenshot to Alarm or Reminder | Squirrel Brain",
+    title: "Alarm Screenshot to Reminder App | Squirrel Brain",
     description:
-      "Alarm screenshot: screenshot a text, email, appointment, or to-do and Squirrel Brain turns it into a reminder, alarm, or calendar event — so the things you screenshot don't vanish in your camera roll.",
+      "Alarm screenshot: screenshot a text, email, or to-do and Squirrel Brain turns it into a reminder, alarm, or calendar event instead of a lost photo.",
     eyebrow: "Screenshot → alarm",
     h1: "Turn a screenshot into an alarm or reminder",
     subhead:
@@ -208,9 +208,9 @@ export const LANDING_PAGES: LandingPageData[] = [
     slug: "voice-note-reminder-app",
     // GSC: "voice reminder app". Same product facts as before — voice notes
     // become tasks, alarms, reminders, and calendar events.
-    title: "Voice Reminder App — Speak a Thought, Get a Reminder | Squirrel Brain",
+    title: "Voice Reminder App for iPhone | Squirrel Brain",
     description:
-      "A voice reminder app for iPhone. Squirrel Brain turns voice notes into tasks, alarms, reminders, and calendar events. Speak a thought on the move and your squirrel hands it back exactly when it matters.",
+      "Voice reminder app for iPhone. Speak a thought and Squirrel Brain turns it into a task, alarm, reminder, or calendar event, handed back when it matters.",
     eyebrow: "Voice reminder app",
     h1: "The voice reminder app — speak it, get a reminder",
     subhead:
@@ -264,9 +264,9 @@ export const LANDING_PAGES: LandingPageData[] = [
 
   {
     slug: "photo-to-reminder-app",
-    title: "Photo to Reminder App — Turn Photos Into Searchable Notes | Squirrel Brain",
+    title: "Photo to Reminder App for iPhone | Squirrel Brain",
     description:
-      "Take a photo of something important and Squirrel Brain makes it searchable and actionable — receipts, whiteboards, parking spots, serial numbers, and schedules become reminders and notes you can find later.",
+      "Photo to reminder app. Snap a receipt, whiteboard, parking spot, or schedule and Squirrel Brain turns it into a searchable note or reminder.",
     eyebrow: "Photo → reminder",
     h1: "Turn photos into searchable notes and reminders",
     subhead:
@@ -322,9 +322,9 @@ export const LANDING_PAGES: LandingPageData[] = [
     slug: "loud-reminder-app",
     // GSC: "loud reminder". Same facts: loud alarms and phone-call-style
     // reminders that ring your phone, for people who miss quiet notifications.
-    title: "Loud Reminder — Hard-to-Miss Alarms That Ring Your Phone | Squirrel Brain",
+    title: "Loud Reminder App That Rings Your Phone | Squirrel Brain",
     description:
-      "A loud reminder for people who miss quiet notifications. Squirrel Brain sends loud alarms and phone-call-style reminders that ring your phone — so the one thing you can't miss actually reaches you.",
+      "Loud reminder app for missed notifications. Squirrel Brain sends loud alarms and phone calls that ring your phone for the one thing you can't miss.",
     eyebrow: "Loud reminder",
     h1: "A loud reminder for people who miss quiet notifications",
     subhead:
@@ -380,7 +380,7 @@ export const LANDING_PAGES: LandingPageData[] = [
     slug: "second-brain-app",
     title: "Second Brain App That Takes Action | Squirrel Brain",
     description:
-      "A practical second brain app that doesn't just store notes — it acts. Squirrel Brain captures voice, photos, and screenshots, then sets reminders, alarms, and calendar events so you actually follow through.",
+      "A second brain app that acts. Squirrel Brain captures voice, photos, and screenshots, then sets reminders, alarms, and calendar events so you follow through.",
     eyebrow: "Second brain",
     h1: "A second brain that doesn't just store — it acts",
     subhead:
@@ -436,7 +436,7 @@ export const LANDING_PAGES: LandingPageData[] = [
     slug: "reminder-app-for-sales-reps",
     title: "Reminder App for Sales Reps & Field Service | Squirrel Brain",
     description:
-      "Squirrel Brain helps sales reps and field techs capture customer follow-ups, equipment photos, serial numbers, meeting notes, and deadlines — and turns them into reminders that ring your phone before they slip.",
+      "Reminder app for sales reps. Capture follow-ups, photos, serial numbers, and notes, and Squirrel Brain rings your phone before they slip.",
     eyebrow: "For reps & field service",
     h1: "The reminder app for sales reps and people on the move",
     subhead:
@@ -490,9 +490,9 @@ export const LANDING_PAGES: LandingPageData[] = [
 
   {
     slug: "outlook-screenshot-reminder",
-    title: "Outlook Screenshot Reminder App — Never Miss an Outlook Event | Squirrel Brain",
+    title: "Outlook Screenshot Reminder App | Squirrel Brain",
     description:
-      "If your company Outlook notifications are too quiet or locked down, screenshot the event and Squirrel Brain turns it into a reminder with a live countdown and a hard-to-miss alert.",
+      "Outlook screenshot reminder. If Outlook alerts are too quiet, screenshot the event and Squirrel Brain turns it into a hard-to-miss reminder.",
     eyebrow: "Outlook → reminder",
     h1: "Never miss an Outlook event again",
     subhead:
@@ -548,7 +548,7 @@ export const LANDING_PAGES: LandingPageData[] = [
     slug: "can-chatgpt-set-iphone-reminder",
     title: "Can ChatGPT Set a Reminder on My iPhone? | Squirrel Brain",
     description:
-      "ChatGPT and Claude can't set a real alarm or reminder on your iPhone on their own — their tasks only fire inside their app. Squirrel Brain does the job itself — and MCP-capable agents like Claude Code can drive it directly.",
+      "Can ChatGPT set an iPhone reminder? Its tasks stay in ChatGPT. Squirrel Brain sets the alarm itself, and MCP agents such as Claude Code can drive it.",
     eyebrow: "ChatGPT + your iPhone",
     h1: "Can ChatGPT set a reminder on your iPhone?",
     subhead:
@@ -602,9 +602,9 @@ export const LANDING_PAGES: LandingPageData[] = [
 
   {
     slug: "reminder-app-that-calls-you",
-    title: "A Reminder App That Calls You — an AI Voice, Not a Banner | Squirrel Brain",
+    title: "Reminder App That Calls You | Squirrel Brain",
     description:
-      "Squirrel Brain doesn't just remind you — it calls you. It's a real phone call — it rings when your ringer's on and vibrates on silent — and when you pick up, an AI voice actually talks to you: your day, a pep talk, or a quick prep before your next meeting.",
+      "A reminder app that calls you. Squirrel Brain places a real phone call that rings or vibrates on silent, and an AI voice talks you through what matters.",
     eyebrow: "It calls you",
     h1: "A reminder app that actually calls you",
     subhead:
@@ -674,9 +674,9 @@ export const LANDING_PAGES: LandingPageData[] = [
     // dedicated coverage — this page owns the reminders-you-HEAR cluster. Claim copy is
     // reused verbatim from reminder-app-that-calls-you / loud-reminder-app (truth rules).
     slug: "talking-reminder-app",
-    title: "Talking Reminder App — Reminders That Speak to You Out Loud | Squirrel Brain",
+    title: "Talking Reminder App for iPhone | Squirrel Brain",
     description:
-      "Squirrel Brain is a talking reminder app: say the reminder in plain words, and when it's time an AI voice speaks it to you in a real phone call — it rings when your ringer's on and vibrates on silent.",
+      "Talking reminder app. Say it in plain words and an AI voice speaks it back on a phone call that rings, or vibrates when the phone is on silent.",
     eyebrow: "Reminders that talk",
     h1: "The talking reminder app — reminders you hear, not read",
     subhead:
@@ -731,9 +731,9 @@ export const LANDING_PAGES: LandingPageData[] = [
   {
     slug: "ai-agent-reminder-app",
     // GSC 2026-07: "ai reminder agent" is our top-shown query — title/h1 carry the exact phrase.
-    title: "AI Reminder Agent — Let Your Agent Set Real Reminders on Your Phone | Squirrel Brain",
+    title: "AI Reminder Agent for Your iPhone | Squirrel Brain",
     description:
-      "Squirrel Brain turns your AI into a real AI reminder agent: connect Claude Code, Cursor, or any agent you run to its built-in MCP server and it sets real alarms, reminders, and calendar events on your iPhone — and can even call your phone.",
+      "An AI reminder agent for iPhone. Connect Claude Code, Cursor, or any agent to Squirrel Brain's MCP server to set alarms, reminders, and calendar events.",
     eyebrow: "AI reminder agent",
     h1: "The AI reminder agent for your iPhone",
     subhead:
@@ -791,9 +791,9 @@ export const LANDING_PAGES: LandingPageData[] = [
 
   {
     slug: "reminder-app-for-field-service",
-    title: "Reminder App for Field Service Techs & Contractors | Squirrel Brain",
+    title: "Reminder App for Field Service Techs | Squirrel Brain",
     description:
-      "Squirrel Brain captures the job, reminds you loud enough to catch, and keeps GPS-stamped photo proof — all in one app for field service techs, contractors, and installers.",
+      "Reminder app for field service techs and contractors. Capture the job, get a loud reminder, and keep GPS-stamped photo proof in one iPhone app.",
     eyebrow: "For field service",
     h1: "The reminder app for field service techs and contractors",
     subhead:
@@ -847,9 +847,9 @@ export const LANDING_PAGES: LandingPageData[] = [
 
   {
     slug: "reminder-app-for-parents",
-    title: "Reminder App for Busy Parents — Snap It, Don't Forget It | Squirrel Brain",
+    title: "Reminder App for Busy Parents | Squirrel Brain",
     description:
-      "Snap the permission slip, the flyer, the field-trip date — Squirrel Brain turns it into a reminder and calendar event so busy parents never miss the things scattered across backpacks, texts, and the fridge.",
+      "Reminder app for busy parents. Snap a permission slip, flyer, or field-trip date and Squirrel Brain turns it into a reminder and calendar event.",
     eyebrow: "For busy parents",
     h1: "The reminder app for busy parents",
     subhead:
@@ -903,9 +903,9 @@ export const LANDING_PAGES: LandingPageData[] = [
 
   {
     slug: "daily-pep-talk-call-app",
-    title: "An App That Calls You With a Daily Pep Talk or Scripture | Squirrel Brain",
+    title: "Daily Pep Talk or Scripture Call | Squirrel Brain",
     description:
-      "Squirrel Brain can call your phone on a schedule and an AI voice gives you a pep talk, a daily word of encouragement or scripture, a prep before a big meeting, or a reminder you can't miss — a real phone call that rings when your ringer's on and vibrates on silent.",
+      "Daily pep talk or scripture by phone call. Squirrel Brain rings or vibrates on silent, and an AI voice reads the encouragement.",
     eyebrow: "Daily calls that lift you up",
     h1: "A real call that talks you through your day",
     subhead:
@@ -970,7 +970,7 @@ export const LANDING_PAGES: LandingPageData[] = [
     slug: "daily-bible-verse-call",
     title: "An App That Calls You With a Daily Bible Verse | Squirrel Brain",
     description:
-      "Squirrel Brain calls your phone each morning and an AI voice reads you a Bible verse and a word of encouragement — a real phone call that rings when your ringer's on and vibrates on silent, so your daily verse actually reaches you.",
+      "An app that calls with a daily Bible verse. Squirrel Brain rings or vibrates on silent, and an AI voice reads the verse and a short word of encouragement.",
     eyebrow: "Your daily verse, out loud",
     h1: "A morning call with a Bible verse — not another app to open",
     subhead:
@@ -1038,7 +1038,7 @@ export const LANDING_PAGES: LandingPageData[] = [
     slug: "adhd-reminder-app",
     title: "ADHD Reminders That Call You | Squirrel Brain",
     description:
-      "ADHD reminders that call you means a real phone call, not a treatment. Squirrel Brain does not diagnose or treat ADHD. For the one thing you can't miss, it places a real phone call that rings when your ringer's on, vibrates on silent, and reaches you on a locked screen.",
+      "ADHD reminders that call you: a real phone call, not a treatment. Squirrel Brain does not diagnose or treat ADHD. It rings or vibrates on silent.",
     eyebrow: "Reminders that call you",
     h1: "ADHD reminders that call you",
     subhead:
@@ -1103,7 +1103,7 @@ export const LANDING_PAGES: LandingPageData[] = [
     slug: "live-call-assistant-reminders",
     title: "Live Call Assistant for Reminders | Squirrel Brain",
     description:
-      "A live call assistant for reminders: Squirrel Brain places a real phone call that rings when your ringer's on, vibrates on silent, and reaches you on a locked screen. When you answer, it's a live two-way conversation — an AI voice talks with you, and you can talk right back.",
+      "Live call assistant for reminders. Squirrel Brain calls you, rings or vibrates on silent, and an AI voice talks with you when you answer.",
     eyebrow: "Live call",
     h1: "A live call assistant for reminders",
     subhead:
