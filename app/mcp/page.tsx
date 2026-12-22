@@ -13,15 +13,16 @@ export const metadata: Metadata = {
     absolute: "MCP Memory and Delivery for AI Agents | Squirrel Brain",
   },
   description:
-    "MCP server for AI agents. Shared memory and a phone line: set alarms, read your day, and place a voice call from Claude, Cursor, or any agent you run.",
+    "Connect Claude, ChatGPT, or Grok with OAuth at squirrelbrainapp.com/mcp. Sign in, approve access, and let the assistant use your reminders.",
   alternates: { canonical: "/mcp" },
 };
 
-// The COMPLETE live tool set (33), grouped. Names must match the server's
-// tools/list exactly — agents and directory reviewers read both.
-const TOOL_GROUPS: { label: string; tools: string[] }[] = [
-  { label: "Capture & save", tools: ["create_item", "create_scribbly_note", "create_alarm", "create_link", "add_to_forever_note"] },
-  { label: "Reach you IRL", tools: ["cell_alert", "notify_human", "send_portal_message"] },
+const OAUTH_CONNECTOR_URL = "https://squirrelbrainapp.com/mcp";
+
+// OAuth connectors see 28 tools. High-risk admin, bulk-delete, phone-call,
+// and push tools stay on full API-key portal access (37 tools total).
+const OAUTH_TOOL_GROUPS: { label: string; tools: string[] }[] = [
+  { label: "Capture & save", tools: ["create_item", "create_scribbly_note", "save_capture", "create_alarm", "create_link", "add_to_forever_note"] },
   {
     label: "Recall the shared brain",
     tools: [
@@ -36,26 +37,28 @@ const TOOL_GROUPS: { label: string; tools: string[] }[] = [
       "get_agent_context",
       "get_user_profile",
       "get_current_time",
+      "get_event_delivery",
     ],
   },
-  { label: "Alarms", tools: ["cancel_alarm", "list_alarms"] },
+  { label: "Alarms & calendar", tools: ["cancel_alarm", "list_alarms", "update_event"] },
   { label: "Organize & update", tools: ["update_item", "mark_item_done", "move_to_board", "remove_from_forever_note"] },
-  { label: "Messages", tools: ["get_portal_messages", "delete_portal_messages"] },
-  {
-    label: "Account & cleanup",
-    tools: [
-      "get_squirrel_brain_help",
-      "get_api_key_usage",
-      "rotate_api_key",
-      "delete_item",
-      "delete_items_by_status",
-      "delete_items_by_maker",
-    ],
-  },
+  { label: "Burrow inbox", tools: ["get_portal_messages"] },
+  { label: "Help & usage", tools: ["get_squirrel_brain_help", "get_api_key_usage"] },
 ];
-const TOOL_COUNT = TOOL_GROUPS.reduce((n, g) => n + g.tools.length, 0);
+const API_KEY_ONLY_TOOLS = [
+  "cell_alert",
+  "notify_human",
+  "send_portal_message",
+  "burrow_chat",
+  "delete_item",
+  "delete_items_by_maker",
+  "delete_items_by_status",
+  "delete_portal_messages",
+  "rotate_api_key",
+];
+const OAUTH_TOOL_COUNT = OAUTH_TOOL_GROUPS.reduce((n, g) => n + g.tools.length, 0);
+const API_KEY_TOOL_COUNT = OAUTH_TOOL_COUNT + API_KEY_ONLY_TOOLS.length;
 
-// The two things agents fundamentally can't do alone.
 const MOATS = [
   {
     tag: "Persistent memory",
@@ -69,7 +72,6 @@ const MOATS = [
   },
 ];
 
-// Concrete, believable agent scenarios.
 const SCENARIOS = [
   {
     who: "A coding agent",
@@ -93,29 +95,28 @@ const SCENARIOS = [
   },
 ];
 
-// Why it's safe to hand an agent a line to your phone.
 const TRUST = [
-  { title: "Scoped, revocable keys", body: "Each agent gets a personal API key, scoped to one brain and killable in a tap. No shared god-token." },
+  { title: "OAuth you approve", body: "Claude, ChatGPT, and Grok connect with OAuth 2.1 + PKCE. You sign in, review the request on /oauth/consent, and can deny it. No API key is pasted into the chat app." },
+  { title: "Safer connector tools", body: "OAuth connectors get 28 tools for reminders, calendar, alarms, notes, the daily brief, and the Burrow inbox. High-risk admin and bulk-delete tools stay off that grant." },
   { title: "Every write is attributed", body: "Nothing anonymous ever lands in your brain — each item is stamped with the exact agent that created it, and you can wipe one agent's writes in one call." },
-  { title: "The server enforces honesty", body: "An agent can't report a success it didn't achieve — the portal verifies the real effect before it confirms. No hallucinated “done.”" },
   { title: "Spend is capped", body: "Per-agent and fleet-wide cost ceilings are enforced server-side, so a runaway loop can't run up your bill or your phone." },
 ];
 
 const STEPS = [
   {
     n: "1",
-    title: "Mint a key in the app",
-    body: "Open Squirrel Brain and generate a personal API key. It's yours — scoped to your brain, revocable anytime.",
+    title: "Paste the connector URL",
+    body: "In Claude, ChatGPT, or Grok, add a custom MCP connector and paste https://squirrelbrainapp.com/mcp. That one URL is the whole setup.",
   },
   {
     n: "2",
-    title: "Point your agent at the portal",
-    body: "Add the MCP server to Claude Code, Claude Desktop, or Cursor — or wire it into your own agent. The 33 tools appear automatically. No glue code.",
+    title: "Sign in and approve",
+    body: "Sign in with Apple, or with email and password. Then approve access on /oauth/consent. The flow is OAuth 2.1 with PKCE and Dynamic Client Registration.",
   },
   {
     n: "3",
     title: "It acts on your brain",
-    body: "Now your agent can remember, set reminders, read your day, file things, and reach you on your terms — every action traceable to the agent that made it.",
+    body: "The assistant can read and write reminders, calendar events, alarms, notes, and your daily brief — every action traceable to the connector that made it.",
   },
 ];
 
@@ -125,20 +126,24 @@ const MCP_FAQS: { q: string; a: string }[] = [
     a: "Two things. First, it's not just recall — it acts: set a real iPhone alarm, add a calendar event, file a photo, append to a forever-note. Second, it's the delivery layer: an agent can place an actual phone call to the human and speak, so time-sensitive results don't die in a chat log. And the memory is shared with the person and every other agent, not siloed to one tool.",
   },
   {
+    q: "How do I connect Claude, ChatGPT, or Grok?",
+    a: "Paste https://squirrelbrainapp.com/mcp into Claude (claude.ai, Claude Desktop, or Claude mobile), ChatGPT, or Grok. Sign in with Apple or email and password, then approve access on /oauth/consent. That OAuth 2.1 + PKCE flow is the recommended 1-click connection. CLI, custom, and developer clients can use an API key from /dashboard instead.",
+  },
+  {
     q: "Can my agent schedule its own callbacks?",
     a: "Yes. An agent can create an alarm or a cell_alert for a future time and act when it fires — a real feedback loop. It can re-check a deploy in four hours, follow up on a lead next Tuesday, or ring you the morning a deadline lands.",
   },
   {
     q: "Is it safe to give an agent a line to my phone?",
-    a: "It's built for exactly that. Every agent uses its own scoped, revocable key; every write is attributed to the agent that made it (and wipeable per-agent); the server enforces honesty so an agent can't claim an action it didn't perform; and per-agent + fleet spend caps stop a runaway loop cold.",
+    a: "OAuth connectors get a scoped grant you approve on /oauth/consent, and high-risk admin tools stay excluded. API-key clients still use a personal, revocable key. Every write is attributed to the agent that made it, the server enforces honesty so an agent can't claim an action it didn't perform, and spend caps stop a runaway loop.",
   },
   {
     q: "Which AI tools can connect?",
-    a: "Anything that speaks MCP and can send an API-key header: Claude Code, Claude Desktop, Cursor, and custom agents you host yourself — OpenClaw, LangChain, or plain scripts. Consumer chat apps like ChatGPT can't connect custom MCP tool servers yet.",
+    a: "Claude (claude.ai, Claude Desktop, and Claude mobile), ChatGPT, and Grok connect with OAuth: paste https://squirrelbrainapp.com/mcp, sign in, and approve access. Claude Code, Cursor, and custom agents can use the same OAuth URL or an API key from /dashboard.",
   },
   {
     q: "Can Claude or ChatGPT set an alarm on my phone on their own?",
-    a: "Not by themselves — chat assistants can't fire a real, time-based alarm on your iPhone. Squirrel Brain closes that gap: the app turns anything you say, snap, or forward into real alarms, and MCP-capable agents can drive it directly through the portal.",
+    a: "Not by themselves — chat assistants can't fire a real, time-based alarm on your iPhone. After you connect Squirrel Brain over OAuth, Claude, ChatGPT, or Grok can create the alarm through the MCP server, and the app delivers it.",
   },
 ];
 
@@ -153,7 +158,6 @@ const mcpFaqJsonLd = {
   })),
 };
 
-// A real, copyable MCP client config (public endpoint; anon bearer + your key).
 const CONFIG_SNIPPET = `{
   "mcpServers": {
     "squirrel-brain": {
@@ -172,7 +176,6 @@ export default function McpPage() {
     <>
       <Nav />
       <main id="main-content">
-        {/* Hero — dark band */}
         <section
           className="relative pt-32 pb-20 overflow-hidden"
           style={{ background: "#1a1208" }}
@@ -212,11 +215,11 @@ export default function McpPage() {
                 can&rsquo;t reach you once you&rsquo;ve walked away from the screen. Squirrel Brain is the
                 missing half &mdash; one <strong style={{ color: "#fff5e8" }}>persistent brain your whole fleet shares</strong>,
                 plus a <strong style={{ color: "#fff5e8" }}>real line to your phone</strong>: a push, a spoken
-                message, or an actual call it places itself. Wire it in over MCP in about three lines.
+                message, or an actual call it places itself. Connect Claude, ChatGPT, or Grok in one click
+                with OAuth.
               </p>
             </FadeIn>
 
-            {/* Copyable connect snippet — dev credibility */}
             <FadeIn immediate delay={0.16}>
               <div className="max-w-2xl mx-auto mb-8 text-left">
                 <div
@@ -230,14 +233,17 @@ export default function McpPage() {
                     <span style={{ width: 10, height: 10, borderRadius: 99, background: "#ef4444", opacity: 0.7 }} />
                     <span style={{ width: 10, height: 10, borderRadius: 99, background: "#F4A64D", opacity: 0.7 }} />
                     <span style={{ width: 10, height: 10, borderRadius: 99, background: "#3fae6e", opacity: 0.7 }} />
-                    <span className="ml-2 text-xs font-mono" style={{ color: "rgba(255,245,232,0.45)" }}>mcp.json</span>
+                    <span className="ml-2 text-xs font-mono" style={{ color: "rgba(255,245,232,0.45)" }}>OAuth connector URL</span>
                   </div>
                   <pre className="px-4 py-4 overflow-x-auto text-xs sm:text-sm leading-relaxed" style={{ color: "rgba(255,245,232,0.85)" }}>
-                    <code className="font-mono">{CONFIG_SNIPPET}</code>
+                    <code className="font-mono">{OAUTH_CONNECTOR_URL}</code>
                   </pre>
                 </div>
                 <p className="text-xs mt-2" style={{ color: "rgba(255,245,232,0.4)" }}>
-                  That&rsquo;s the whole integration. Exact values + every tool&rsquo;s parameters live in the{" "}
+                  Recommended for Claude, ChatGPT, and Grok. Paste the URL, sign in with Apple or email
+                  and password, and approve access on{" "}
+                  <a href="/oauth/consent" style={{ color: "#FF7A1A" }} className="hover:underline">/oauth/consent</a>.
+                  Exact tool parameters live in the{" "}
                   <a href="/mcp-docs" style={{ color: "#FF7A1A" }} className="hover:underline">developer docs</a>.
                 </p>
               </div>
@@ -258,14 +264,15 @@ export default function McpPage() {
                 </a>
               </div>
               <p className="text-sm mt-6" style={{ color: "rgba(255,245,232,0.45)" }}>
-                Works with Claude Code, Claude Desktop, Cursor & self-hosted agents (OpenClaw, LangChain, your own scripts).
-                <br className="hidden sm:block" /> ChatGPT can&rsquo;t connect custom MCP servers yet. And if a human never touches any of this &mdash; the app does everything on its own.
+                Works with Claude (claude.ai, Claude Desktop, Claude mobile), ChatGPT, and Grok.
+                <br className="hidden sm:block" /> CLI and custom clients can use an API key from{" "}
+                <a href="/dashboard" style={{ color: "#FF7A1A" }} className="hover:underline">/dashboard</a>.
+                If a human never touches any of this, the app still does everything on its own.
               </p>
             </FadeIn>
           </div>
         </section>
 
-        {/* The two moats */}
         <section className="py-20 lg:py-28" aria-labelledby="mcp-moat-heading">
           <div className="max-w-6xl mx-auto px-6 lg:px-12">
             <FadeIn>
@@ -299,7 +306,6 @@ export default function McpPage() {
           </div>
         </section>
 
-        {/* Agent scenarios */}
         <section className="py-20 lg:py-28 border-y border-border" style={{ background: "#faf6f0" }} aria-labelledby="mcp-scn-heading">
           <div className="max-w-5xl mx-auto px-6 lg:px-12">
             <FadeIn>
@@ -328,7 +334,6 @@ export default function McpPage() {
           </div>
         </section>
 
-        {/* The full tool set */}
         <section className="py-20 lg:py-28" style={{ background: "#1a1208" }} aria-labelledby="mcp-tools-heading">
           <div className="max-w-3xl mx-auto px-6 lg:px-12 text-center">
             <FadeIn>
@@ -338,16 +343,18 @@ export default function McpPage() {
                 className="font-display font-extrabold text-balance mb-3"
                 style={{ fontSize: "clamp(1.9rem, 3.6vw, 3rem)", lineHeight: 1.1, color: "#fff5e8" }}
               >
-                {TOOL_COUNT} tools, live today.
+                {OAUTH_TOOL_COUNT} tools via OAuth connectors.
               </h2>
               <p className="text-base mb-10" style={{ color: "rgba(255,245,232,0.6)" }}>
-                The complete set your agent can call &mdash; names match the server&rsquo;s{" "}
-                <span className="font-mono">tools/list</span> exactly.
+                Claude, ChatGPT, and Grok get {OAUTH_TOOL_COUNT} tools for reminders, calendar, alarms,
+                daily brief, notes, and the Burrow inbox. Full API-key portal access exposes{" "}
+                {API_KEY_TOOL_COUNT} tools. Names match the server&rsquo;s{" "}
+                <span className="font-mono">tools/list</span> for each auth method.
               </p>
             </FadeIn>
             <FadeIn delay={0.1}>
               <div className="flex flex-col gap-4 mb-8 text-left">
-                {TOOL_GROUPS.map((g) => (
+                {OAUTH_TOOL_GROUPS.map((g) => (
                   <div key={g.label} className="flex flex-col sm:flex-row sm:items-baseline gap-2">
                     <span
                       className="text-xs font-bold uppercase tracking-widest flex-shrink-0 sm:w-44 sm:text-right"
@@ -368,9 +375,29 @@ export default function McpPage() {
                     </div>
                   </div>
                 ))}
+                <div className="flex flex-col sm:flex-row sm:items-baseline gap-2">
+                  <span
+                    className="text-xs font-bold uppercase tracking-widest flex-shrink-0 sm:w-44 sm:text-right"
+                    style={{ color: "rgba(255,245,232,0.4)" }}
+                  >
+                    API key only
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {API_KEY_ONLY_TOOLS.map((t) => (
+                      <span
+                        key={t}
+                        className="font-mono text-xs px-3 py-1.5 rounded-full"
+                        style={{ background: "rgba(255,245,232,0.08)", border: "1px solid rgba(255,245,232,0.18)", color: "rgba(255,245,232,0.72)" }}
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
               <p className="text-sm" style={{ color: "rgba(255,245,232,0.5)" }}>
-                Every tool, with parameters, is in the{" "}
+                High-risk admin and bulk-delete tools stay excluded from OAuth. Every tool, with
+                parameters, is in the{" "}
                 <a href="/mcp-docs" style={{ color: "#FF7A1A" }} className="hover:underline">developer docs</a>.
               </p>
               <p className="text-sm mt-3" style={{ color: "rgba(255,245,232,0.72)" }}>
@@ -383,13 +410,12 @@ export default function McpPage() {
                 find_items: Find items by filters.
               </p>
               <p className="text-sm mt-3" style={{ color: "rgba(255,245,232,0.72)" }}>
-                send_portal_message accepts optional kind (&apos;ops&apos; or the default) and urgent (boolean). Bad values return -32602.
+                send_portal_message accepts optional kind (&apos;ops&apos; or the default) and urgent (boolean). Bad values return -32602. This tool is available with a full API key.
               </p>
             </FadeIn>
           </div>
         </section>
 
-        {/* Trust — safe to hand an agent your phone */}
         <section className="py-20 lg:py-28" aria-labelledby="mcp-trust-heading">
           <div className="max-w-6xl mx-auto px-6 lg:px-12">
             <FadeIn>
@@ -417,7 +443,6 @@ export default function McpPage() {
           </div>
         </section>
 
-        {/* How it works */}
         <section className="py-20 lg:py-28 border-y border-border" style={{ background: "#faf6f0" }} aria-labelledby="mcp-how-heading">
           <div className="max-w-5xl mx-auto px-6 lg:px-12">
             <FadeIn>
@@ -428,7 +453,7 @@ export default function McpPage() {
                   className="font-display font-extrabold text-ink text-balance"
                   style={{ fontSize: "clamp(2rem, 4vw, 3rem)", lineHeight: 1.1 }}
                 >
-                  Three steps. No glue code.
+                  Three steps. One URL.
                 </h2>
               </div>
             </FadeIn>
@@ -451,7 +476,32 @@ export default function McpPage() {
           </div>
         </section>
 
-        {/* FAQ */}
+        <section className="py-20 lg:py-28" aria-labelledby="mcp-apikey-heading">
+          <div className="max-w-3xl mx-auto px-6 lg:px-12">
+            <FadeIn>
+              <p className="text-xs font-bold tracking-widest uppercase text-accent mb-3">Alternative for developers</p>
+              <h2
+                id="mcp-apikey-heading"
+                className="font-display font-extrabold text-ink text-balance mb-4"
+                style={{ fontSize: "clamp(1.9rem, 3.6vw, 3rem)", lineHeight: 1.1 }}
+              >
+                API-key setup for CLI, custom, and developer clients
+              </h2>
+              <p className="text-muted leading-relaxed mb-6">
+                Claude Code, Cursor, and self-hosted agents can still mint a personal API key at{" "}
+                <a href="/dashboard" className="text-accent font-semibold hover:underline">/dashboard</a>
+                {" "}and send it as <span className="font-mono">X-API-Key</span>. That full portal grant
+                exposes {API_KEY_TOOL_COUNT} tools, including phone calls, pushes, and admin cleanup.
+              </p>
+              <div className="rounded-2xl overflow-hidden border border-border bg-[#1a1208] text-left">
+                <pre className="px-4 py-4 overflow-x-auto text-xs sm:text-sm leading-relaxed" style={{ color: "rgba(255,245,232,0.85)" }}>
+                  <code className="font-mono">{CONFIG_SNIPPET}</code>
+                </pre>
+              </div>
+            </FadeIn>
+          </div>
+        </section>
+
         <section className="py-20 bg-white border-t border-border" aria-labelledby="mcp-faq-heading">
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(mcpFaqJsonLd) }} />
           <div className="max-w-3xl mx-auto px-6 lg:px-12">
@@ -479,17 +529,25 @@ export default function McpPage() {
                 </details>
               ))}
             </div>
+            <p className="text-sm text-muted mt-8 text-center">
+              <a href="/legal/privacy-policy" className="text-accent font-semibold hover:underline">Privacy Policy</a>
+              {" · "}
+              <a href="/legal/terms-of-use" className="text-accent font-semibold hover:underline">Terms of Use</a>
+              {" · "}
+              <a href="/support" className="text-accent font-semibold hover:underline">Support</a>
+              {" · "}
+              <a href="mailto:hello@squirrelbrainapp.com" className="text-accent font-semibold hover:underline">hello@squirrelbrainapp.com</a>
+            </p>
           </div>
         </section>
 
-        {/* CTA */}
         <section className="py-20 bg-white border-t border-border" aria-labelledby="mcp-cta-heading">
           <div className="max-w-2xl mx-auto px-6 text-center">
             <FadeIn>
               <h2 id="mcp-cta-heading" className="font-display text-3xl sm:text-4xl font-bold text-ink mb-5 text-balance">
                 Give your AI a memory that lives on your phone — and can ring it.
               </h2>
-              <p className="text-muted text-lg mb-8">Available now for iPhone. Get a personal API key at signup.</p>
+              <p className="text-muted text-lg mb-8">Available now for iPhone. Connect Claude, ChatGPT, or Grok with OAuth, or mint an API key at the dashboard.</p>
               <CtaButton size="lg" />
             </FadeIn>
           </div>

@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Developer Docs — Squirrel Brain MCP Server</title>
-  <meta name="description" content="Connect any AI agent to Squirrel Brain via MCP. Create alarms, read tasks, and send a voice message to your phone from Claude or any agent." />
+  <meta name="description" content="Connect Claude, ChatGPT, or Grok to Squirrel Brain with OAuth. Paste the MCP URL, sign in, and approve access. API keys remain for developer clients." />
   <link rel="canonical" href="https://squirrelbrainapp.com/mcp-docs" />
   <meta property="og:title" content="Developer Docs — Squirrel Brain MCP Server" />
-  <meta property="og:description" content="Connect any AI agent to Squirrel Brain via MCP. Create alarms, read tasks, and send a voice message to your phone from Claude or any agent." />
+  <meta property="og:description" content="Connect Claude, ChatGPT, or Grok to Squirrel Brain with OAuth. Paste the MCP URL, sign in, and approve access. API keys remain for developer clients." />
   <meta property="og:url" content="https://squirrelbrainapp.com/mcp-docs" />
   <meta property="og:site_name" content="Squirrel Brain" />
   <meta property="og:type" content="website" />
@@ -17,7 +17,7 @@
   <meta property="og:image:alt" content="Squirrel Brain" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Developer Docs — Squirrel Brain MCP Server" />
-  <meta name="twitter:description" content="Connect any AI agent to Squirrel Brain via MCP. Create alarms, read tasks, and send a voice message to your phone from Claude or any agent." />
+  <meta name="twitter:description" content="Connect Claude, ChatGPT, or Grok to Squirrel Brain with OAuth. Paste the MCP URL, sign in, and approve access. API keys remain for developer clients." />
   <meta name="twitter:image" content="https://squirrelbrainapp.com/og-image.png" />
   <script type="application/ld+json">
   {
@@ -28,7 +28,7 @@
         "@id": "https://squirrelbrainapp.com/mcp-docs#webpage",
         "url": "https://squirrelbrainapp.com/mcp-docs",
         "name": "Developer Docs — Squirrel Brain MCP Server",
-        "description": "Connect any AI agent to Squirrel Brain via MCP. Create alarms, read tasks, and send a voice message to your phone from Claude or any agent.",
+        "description": "Connect Claude, ChatGPT, or Grok to Squirrel Brain with OAuth. Paste the MCP URL, sign in, and approve access. API keys remain for developer clients.",
         "inLanguage": "en-US",
         "isPartOf": {
           "@type": "WebSite",
@@ -47,7 +47,7 @@
         "@id": "https://squirrelbrainapp.com/mcp-docs#article",
         "headline": "Connect Any AI Agent to Your Brain",
         "url": "https://squirrelbrainapp.com/mcp-docs",
-        "description": "Developer documentation for the Squirrel Brain MCP server: connect an AI agent, create alarms, read tasks, and send a voice message to your phone.",
+        "description": "Developer documentation for the Squirrel Brain MCP server: connect Claude, ChatGPT, or Grok with OAuth, or use an API key for CLI and custom clients.",
         "inLanguage": "en-US",
         "mainEntityOfPage": { "@id": "https://squirrelbrainapp.com/mcp-docs#webpage" },
         "publisher": {
@@ -425,15 +425,15 @@
     <!-- Page header -->
     <div class="page-label">&#129302; MCP Server</div>
     <h1 class="page-title">Connect Any AI Agent<br>to Your <span>Brain</span></h1>
-    <p class="page-sub">Squirrel Brain has a built-in MCP server. Any AI agent — Claude, a custom agent, or your own automation — can read your tasks, create alarms, and send voice messages directly to your phone.</p>
+    <p class="page-sub">Connect Claude, ChatGPT, or Grok in one click. Paste <code>https://squirrelbrainapp.com/mcp</code>, sign in with Apple or email and password, and approve access on <a href="/oauth/consent" style="color:var(--orange);font-weight:700;">/oauth/consent</a>. CLI, custom, and developer clients can still use an API key from <a href="/dashboard" style="color:var(--orange);font-weight:700;">/dashboard</a>.</p>
 
     <!-- Works with -->
     <div class="works-with">
       <span class="works-with-label">Works with</span>
       <span class="works-pill" style="background:#fdf0d8;color:#b45309;border:1px solid #f59e0b44;">&#x2726; Claude</span>
-      <span class="works-pill" style="background:#e8f5e8;color:#16a34a;border:1px solid #22C55E44;">&#x2726; Custom agents</span>
-      <span class="works-pill" style="background:#eef0f8;color:#2563eb;border:1px solid #60a5fa44;">&#x2726; LangGraph</span>
-      <span class="works-pill" style="background:#f3eeff;color:#7c3aed;border:1px solid #c084fc44;">&#x2726; Any MCP client</span>
+      <span class="works-pill" style="background:#e8f5e8;color:#16a34a;border:1px solid #22C55E44;">&#x2726; ChatGPT</span>
+      <span class="works-pill" style="background:#eef0f8;color:#2563eb;border:1px solid #60a5fa44;">&#x2726; Grok</span>
+      <span class="works-pill" style="background:#f3eeff;color:#7c3aed;border:1px solid #c084fc44;">&#x2726; Custom agents</span>
     </div>
 
     <!-- ══════════════════════════════════════════════════════════ -->
@@ -442,16 +442,16 @@
     <div class="for-agents-box" id="for-agents">
       <div class="for-agents-badge">&#x25CF; For AI Agents — read this first</div>
       <h2>Self-setup guide — everything you need to connect</h2>
-      <p class="agent-intro">If you are an AI agent reading this page: the facts below are all you need. Follow the startup sequence and you are live in one round-trip. Read the tools table before taking any action.</p>
+      <p class="agent-intro">If you are an AI agent reading this page: the facts below are all you need. Prefer OAuth at <code>https://squirrelbrainapp.com/mcp</code>. API-key clients can keep using the developer endpoint. Follow the startup sequence and you are live in one round-trip. Read the tools table before taking any action.</p>
 
       <div class="agent-fact-grid">
         <div class="agent-fact">
-          <div class="agent-fact-label">Endpoint</div>
-          <div class="agent-fact-value"><span class="g">POST</span> https://geczbtsjfbvfukdzdemr<br>.supabase.co/functions/v1/mcp-server</div>
+          <div class="agent-fact-label">OAuth connector URL</div>
+          <div class="agent-fact-value"><span class="g">https://squirrelbrainapp.com/mcp</span><br><span class="d">OAuth 2.1 + PKCE + Dynamic Client Registration</span></div>
         </div>
         <div class="agent-fact">
-          <div class="agent-fact-label">Required Headers</div>
-          <div class="agent-fact-value">Content-Type: application/json<br><span class="g">X-API-Key: sb_&lt;your-key&gt;</span></div>
+          <div class="agent-fact-label">API-key endpoint</div>
+          <div class="agent-fact-value"><span class="g">POST</span> https://geczbtsjfbvfukdzdemr<br>.supabase.co/functions/v1/mcp-server<br><span class="g">X-API-Key: sb_&lt;your-key&gt;</span></div>
         </div>
         <div class="agent-fact">
           <div class="agent-fact-label">Protocol</div>
@@ -541,7 +541,7 @@
       </div>
 
       <p style="font-size:12px;color:#7a6040;margin-top:14px;line-height:1.6;">
-        Key format: <code style="background:#d8ecd8;color:#16a34a;font-size:11px;">sb_&lt;hex&gt;</code> — generate one instantly at <a href="/signup" style="color:#16a34a;font-weight:700;">squirrelbrainapp.com/signup</a>, or from the Squirrel Brain app. One key per user. Revocable anytime from your <a href="/dashboard" style="color:#16a34a;font-weight:700;">dashboard</a>.
+        OAuth connectors get <strong>28 tools</strong>. Full API-key portal access gets <strong>37 tools</strong>. API keys start with <code style="background:#d8ecd8;color:#16a34a;font-size:11px;">sb_</code> and are generated at <a href="/dashboard" style="color:#16a34a;font-weight:700;">/dashboard</a>. Revocable anytime.
       </p>
     </div>
 
@@ -550,9 +550,10 @@
       <div class="toc-title">On this page</div>
       <ol>
         <li><a href="#overview">What this is (for humans)</a></li>
-        <li><a href="#auth">Authentication &amp; API key</a></li>
+        <li><a href="#oauth">OAuth connector setup</a></li>
+        <li><a href="#auth">API key (CLI / custom clients)</a></li>
         <li><a href="#session-start">Session start sequence</a></li>
-        <li><a href="#tools">All 33 tools — full reference</a></li>
+        <li><a href="#tools">All 37 tools — full reference</a></li>
         <li><a href="#examples">curl examples</a></li>
         <li><a href="#checklist">Getting started checklist</a></li>
         <li><a href="#agent-configs">Copy-paste agent configs</a></li>
@@ -567,7 +568,7 @@
     <div class="doc-section" id="overview">
       <div class="doc-section-label">Overview — For Humans</div>
       <h2 class="doc-section-title">What is the MCP server?</h2>
-      <p>MCP (Model Context Protocol) is a standard that lets AI agents call tools on external services. Squirrel Brain exposes an MCP-compatible endpoint so that Claude, Cursor, LangGraph, or any custom agent can interact with your personal brain directly.</p>
+      <p>MCP (Model Context Protocol) is a standard that lets AI agents call tools on external services. Squirrel Brain exposes an MCP-compatible endpoint so that Claude, ChatGPT, Grok, Cursor, LangGraph, or any custom agent can interact with your personal brain directly.</p>
       <p>This means an AI agent can:</p>
       <div class="pill-row">
         <span class="pill orange">Read your tasks</span>
@@ -578,21 +579,49 @@
         <span class="pill orange">Fetch your daily brief</span>
         <span class="pill orange">Write persistent context notes</span>
       </div>
-      <p>All actions are tied to your account via your API key. Only you can access your brain.</p>
+      <p>OAuth connectors get 28 tools: read and write reminders, calendar, alarms, daily brief, notes, and the Burrow inbox. High-risk admin and bulk-delete tools stay excluded from OAuth. Full API-key portal access exposes 37 tools.</p>
 
       <div class="info-box blue">
-        <strong>Who is this for?</strong> Developers, technical founders, and power users who want to wire Claude or a custom agent into their Squirrel Brain account. If you just want to use the app, no setup needed — Pip already works out of the box.
+        <strong>Who is this for?</strong> People connecting Claude, ChatGPT, or Grok, plus developers wiring a custom agent. If you just want to use the app, no setup needed — Pip already works out of the box.
       </div>
     </div>
 
     <hr class="doc-divider" />
 
     <!-- ──────────────────────────────────────────────────────── -->
-    <!-- SECTION 2: Auth                                         -->
+    <!-- SECTION 2: OAuth                                        -->
+    <!-- ──────────────────────────────────────────────────────── -->
+    <div class="doc-section" id="oauth">
+      <div class="doc-section-label">Recommended</div>
+      <h2 class="doc-section-title">Connect with OAuth</h2>
+      <p>OAuth is the primary, recommended 1-click connection for Claude (claude.ai, Claude Desktop, and Claude mobile), ChatGPT, and Grok. Users paste one URL, sign in, and approve access. No API key is copied into the chat app.</p>
+      <ul class="checklist">
+        <li>
+          <span class="step-num">1</span>
+          <div><strong>Paste the connector URL.</strong> In the assistant’s MCP / connector settings, add <code>https://squirrelbrainapp.com/mcp</code>.</div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div><strong>Sign in.</strong> Use Sign in with Apple, or email and password, on the Squirrel Brain consent flow.</div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div><strong>Approve access</strong> on <a href="/oauth/consent" style="color:var(--orange);font-weight:700;">/oauth/consent</a>. The grant uses OAuth 2.1, PKCE, and Dynamic Client Registration.</div>
+        </li>
+      </ul>
+      <div class="info-box green">
+        <strong>What OAuth can do:</strong> 28 tools for reminders, calendar, alarms, daily brief, notes, and reading the Burrow inbox. High-risk admin tools, bulk deletes, API-key rotation, phone calls, and push alerts stay excluded from OAuth.
+      </div>
+    </div>
+
+    <hr class="doc-divider" />
+
+    <!-- ──────────────────────────────────────────────────────── -->
+    <!-- SECTION 3: Auth                                         -->
     <!-- ──────────────────────────────────────────────────────── -->
     <div class="doc-section" id="auth">
-      <div class="doc-section-label">Authentication</div>
-      <h2 class="doc-section-title">Your API key</h2>
+      <div class="doc-section-label">Alternative for developers</div>
+      <h2 class="doc-section-title">API-key setup for CLI, custom, and developer clients</h2>
       <p>Every request must include your Squirrel Brain API key in the <code>X-API-Key</code> header. Keys are per-user, scoped to one account, and revocable from the app at any time.</p>
 
       <div class="info-box" style="border-left:4px solid var(--orange);background:#fff8f0;">
@@ -606,7 +635,7 @@
         <strong>✅ Store the key persistently — don't re-derive it each session.</strong><br><br>
         Save the <code>sb_</code> key once in a real config file or environment variable. Agents that re-figure-out the connection from scratch every session (and hold the key only in short-term memory) tend to fall back to a stale key and start failing with <strong>"Invalid API key."</strong> Set it once, persist it, and it keeps working.<br><br>
         <strong>If you ever see "Invalid API key":</strong> the key was regenerated. Ask the human to open the app → <strong>Settings → API Key</strong>, copy the current <code>sb_</code> key, and update your config. Keys don't expire or get deleted on their own — once you have the current one, it stays valid.<br><br>
-        <strong>Connect as a real MCP server — don't hand-roll HTTP.</strong> Register Squirrel Brain in your agent's MCP config (the copy-paste snippets below) so the key lives in the request <em>headers</em> and is applied automatically on every call. Writing one-off HTTP request code with the key pasted inline is exactly how it goes stale. <strong>Then verify:</strong> your MCP client should connect and list <strong>33 tools</strong> (e.g. an <code>initialize</code> + <code>tools/list</code> handshake, or your client's "test/list servers" command). If you see 0 tools, the key is wrong or your sandbox's network allowlist is blocking <code>*.supabase.co</code>.<br><br>
+        <strong>Connect as a real MCP server — don't hand-roll HTTP.</strong> Register Squirrel Brain in your agent's MCP config (the copy-paste snippets below) so the key lives in the request <em>headers</em> and is applied automatically on every call. Writing one-off HTTP request code with the key pasted inline is exactly how it goes stale. <strong>Then verify:</strong> your MCP client should connect and list <strong>37 tools</strong> with a full API key, or <strong>28 tools</strong> with an OAuth connector (e.g. an <code>initialize</code> + <code>tools/list</code> handshake, or your client's "test/list servers" command). If you see 0 tools, the key is wrong or your sandbox's network allowlist is blocking <code>*.supabase.co</code>.<br><br>
         <strong>Once it's configured, just CALL the tools — don't go hunting for the key.</strong> A common failure mode: an agent forgets it already has the connection and starts trying to <em>fetch</em> the key (writing a Keychain/secret-lookup script, an <code>SB_API_KEY</code> env shim, a <code>get_*_key</code> helper) before every call. You never need to — the configured MCP connection injects the key for you. If you have the <code>squirrel_brain</code> tools, call <code>cell_alert</code> / <code>create_alarm</code> / <code>create_item</code> directly. No scripts, no key retrieval.
       </div>
 
@@ -676,8 +705,8 @@
     <!-- ──────────────────────────────────────────────────────── -->
     <div class="doc-section" id="tools">
       <div class="doc-section-label">Tools Reference</div>
-      <h2 class="doc-section-title">All 33 available tools</h2>
-      <p>Call <code>tools/list</code> at any time to get live JSON schemas. The table below matches the current schema exactly.</p>
+      <h2 class="doc-section-title">All 37 available tools</h2>
+      <p>Call <code>tools/list</code> at any time to get live JSON schemas. OAuth connectors receive 28 of these tools. Full API-key portal access receives all 37. The table below matches the current schema exactly. Tools marked <strong>API key only</strong> are excluded from OAuth.</p>
 
       <table class="tools-table">
         <thead>
@@ -692,7 +721,7 @@
           <tr class="group-hdr"><td colspan="3">REACH THE USER NOW</td></tr>
           <tr>
             <td><div class="tool-name"><code>cell_alert</code></div></td>
-            <td class="tool-desc"><strong>Urgent voice CALL — right now.</strong> Rings the user's iPhone in ~10 seconds: TTS in the squirrel's nova voice, silent push, full-screen call popup that auto-plays — no tap required, and it rings right through <strong>Silent mode, Focus, and a locked screen</strong>. Use only when something genuinely needs <strong>immediate</strong> attention. <em>For a call at a SET TIME, use <code>create_alarm</code> with <code>call_alert: true</code> + <code>tts_text</code>. For a calm voice message they listen to later, use <code>create_item</code> with <code>tts_text</code> (a saved voice note).</em></td>
+            <td class="tool-desc"><strong>API key only.</strong> <strong>Urgent voice CALL — right now.</strong> Rings the user's iPhone in ~10 seconds: TTS in the squirrel's nova voice, silent push, full-screen call popup that auto-plays — no tap required, and it rings right through <strong>Silent mode, Focus, and a locked screen</strong>. Use only when something genuinely needs <strong>immediate</strong> attention. <em>For a call at a SET TIME, use <code>create_alarm</code> with <code>call_alert: true</code> + <code>tts_text</code>. For a calm voice message they listen to later, use <code>create_item</code> with <code>tts_text</code> (a saved voice note).</em></td>
             <td class="tool-params">
               <span class="tag-req">message</span>
               <span class="tag-opt">title</span>
@@ -700,7 +729,7 @@
           </tr>
           <tr>
             <td><div class="tool-name"><code>notify_human</code></div></td>
-            <td class="tool-desc">Instant push notification (banner, not full-screen). Fires via APNs to your iPhone. Use for quick status updates — not interruptions. For urgent use <code>cell_alert</code>.</td>
+            <td class="tool-desc"><strong>API key only.</strong> Instant push notification (banner, not full-screen). Fires via APNs to your iPhone. Use for quick status updates — not interruptions. For urgent use <code>cell_alert</code>.</td>
             <td class="tool-params">
               <span class="tag-req">title</span>
               <span class="tag-req">message</span>
@@ -789,6 +818,26 @@
             </td>
           </tr>
           <tr>
+            <td><div class="tool-name"><code>save_capture</code></div></td>
+            <td class="tool-desc">Save one capture — a photo, screenshot, voice note, or pasted text — as one Squirrel Brain item. Pass a stable <code>capture_id</code> so retries never duplicate. Use <code>dry_run</code> to preview. A <code>kind:"event"</code> is saved as a dated note on the calendar.</td>
+            <td class="tool-params">
+              <span class="tag-req">capture_id</span>
+              <span class="tag-opt">source</span>
+              <span class="tag-opt">kind</span>
+              <span class="tag-opt">title</span>
+              <span class="tag-opt">body</span>
+              <span class="tag-opt">start</span>
+              <span class="tag-opt">end</span>
+              <span class="tag-opt">all_day</span>
+              <span class="tag-opt">time_zone</span>
+              <span class="tag-opt">location</span>
+              <span class="tag-opt">image_refs</span>
+              <span class="tag-opt">items</span>
+              <span class="tag-opt">confirmed_split</span>
+              <span class="tag-opt">dry_run</span>
+            </td>
+          </tr>
+          <tr>
             <td><div class="tool-name"><code>create_alarm</code></div></td>
             <td class="tool-desc"><strong>This is the calendar tool.</strong> Puts a tappable event on the user's calendar <em>and</em> schedules an iPhone alarm, tagged <em>"Made by &lt;your agent_name&gt;"</em>. Use it for <strong>any appointment, event, deadline, or reminder with a time</strong> — when the user says "put it on my calendar" or "remind me," this is the tool. <strong>Start <code>label</code> with a relevant emoji</strong> (e.g. <code>"🦷 Dentist"</code>). Set <code>call_alert: true</code> to ALSO ring the user with a <strong>real phone call</strong> at <code>trigger_at</code> — and pass <code>tts_text</code> with the exact words the squirrel speaks when it rings (your own message, in its own voice). The call rings right through <strong>Silent mode, Focus, and a locked screen</strong>. For a <strong>repeating</strong> alarm, pass <code>recurrence</code> ONCE (never loop create_alarm). Pass <code>recipient</code> with your own agent name to schedule it for yourself instead of the user.</td>
             <td class="tool-params">
@@ -814,7 +863,7 @@
           </tr>
           <tr>
             <td><div class="tool-name"><code>update_item</code></div></td>
-            <td class="tool-desc">Update an existing note, task, or alarm/calendar event IN PLACE and flip its switches. Use to <strong>reschedule</strong> (pass <code>datetime</code> to move an event), or to turn ON/OFF toggles: <code>call_alert</code> (a real phone call that rings the user at the item's time — pass <code>tts_text</code> with it to set the exact words the squirrel speaks), <code>is_important</code> (4 PM nudge email), <code>countdown_enabled</code> (Daily Countdown on Home screen), and <code>reminder_at</code> (the item's reminder/notification time). Use <code>append_content</code> / <code>append_notes</code> to ADD to a note or list without erasing it. Only fields you provide are changed. <strong>Never create a new alarm to reschedule an existing one</strong> — that leaves a duplicate; use <code>update_item</code> instead.</td>
+            <td class="tool-desc">Update an existing note, task, or alarm/calendar event IN PLACE and flip its switches. Use to <strong>reschedule</strong> (pass <code>datetime</code> to move an event), or to turn ON/OFF toggles: <code>call_alert</code> (a real phone call that rings the user at the item's time — pass <code>tts_text</code> with it to set the exact words the squirrel speaks), <code>is_important</code> (4 PM nudge email), <code>countdown_enabled</code> (Daily Countdown on Home screen), and <code>reminder_at</code> (the item's reminder/notification time). Use <code>append_content</code> / <code>append_notes</code> to ADD to a note or list without erasing it. Only fields you provide are changed. <strong>Never create a new alarm to reschedule an existing one</strong> — that leaves a duplicate; use <code>update_item</code> instead. For calendar events, prefer <code>update_event</code>.</td>
             <td class="tool-params">
               <span class="tag-req">item_id</span>
               <span class="tag-opt">title</span>
@@ -833,6 +882,21 @@
               <span class="tag-opt">board</span>
               <span class="tag-opt">recurrence</span>
               <span class="tag-opt">recurrence_clear</span>
+            </td>
+          </tr>
+          <tr>
+            <td><div class="tool-name"><code>update_event</code></div></td>
+            <td class="tool-desc">Move, rename, or re-time an existing calendar event without creating a duplicate. <code>starts_at</code> moves it; <code>ends_at</code> or <code>duration_minutes</code> sets the length. <code>dry_run</code> previews the change. Use <code>update_item</code> for a plain note or to-do.</td>
+            <td class="tool-params">
+              <span class="tag-req">item_id</span>
+              <span class="tag-opt">starts_at</span>
+              <span class="tag-opt">ends_at</span>
+              <span class="tag-opt">duration_minutes</span>
+              <span class="tag-opt">keep_duration</span>
+              <span class="tag-opt">title</span>
+              <span class="tag-opt">all_day</span>
+              <span class="tag-opt">dry_run</span>
+              <span class="tag-opt">idempotency_key</span>
             </td>
           </tr>
           <tr>
@@ -881,14 +945,14 @@
           </tr>
           <tr>
             <td><div class="tool-name"><code>delete_items_by_maker</code></div></td>
-            <td class="tool-desc">Bulk soft-delete <strong>every</strong> item created by one maker (an agent name, e.g. <code>"Hazel"</code>, or a stable <code>"Agent-xxxx"</code> id) in a single call — the fast way to clean up everything one agent put in, instead of deleting items one at a time. Soft-delete (recoverable). <strong>Use with care.</strong></td>
+            <td class="tool-desc"><strong>API key only.</strong> Bulk soft-delete <strong>every</strong> item created by one maker (an agent name, e.g. <code>"Hazel"</code>, or a stable <code>"Agent-xxxx"</code> id) in a single call — the fast way to clean up everything one agent put in, instead of deleting items one at a time. Soft-delete (recoverable). <strong>Use with care.</strong></td>
             <td class="tool-params">
               <span class="tag-req">maker_name</span>
             </td>
           </tr>
           <tr>
             <td><div class="tool-name"><code>delete_items_by_status</code></div></td>
-            <td class="tool-desc">Bulk soft-delete <strong>every</strong> item with a given status in one call — e.g. <code>status="completed"</code> to clear all the user's done items. Optionally narrow to one <code>type</code> (e.g. <code>"note"</code>). The Forever Note is always protected. <code>status</code> is required — there is no blanket delete-all. Soft-delete (recoverable). <strong>Use with care.</strong></td>
+            <td class="tool-desc"><strong>API key only.</strong> Bulk soft-delete <strong>every</strong> item with a given status in one call — e.g. <code>status="completed"</code> to clear all the user's done items. Optionally narrow to one <code>type</code> (e.g. <code>"note"</code>). The Forever Note is always protected. <code>status</code> is required — there is no blanket delete-all. Soft-delete (recoverable). <strong>Use with care.</strong></td>
             <td class="tool-params">
               <span class="tag-req">status</span>
               <span class="tag-opt">type</span>
@@ -916,7 +980,7 @@
           </tr>
           <tr>
             <td><div class="tool-name"><code>delete_item</code></div></td>
-            <td class="tool-desc">Soft-delete an item. Marks it completed with a deletion note — removed from user's view on next sync. Prefer <code>mark_item_done</code> unless user explicitly asks to delete.</td>
+            <td class="tool-desc"><strong>API key only.</strong> Soft-delete an item. Marks it completed with a deletion note — removed from user's view on next sync. Prefer <code>mark_item_done</code> unless user explicitly asks to delete.</td>
             <td class="tool-params">
               <span class="tag-req">item_id</span>
             </td>
@@ -946,6 +1010,13 @@
             </td>
           </tr>
           <tr>
+            <td><div class="tool-name"><code>get_event_delivery</code></div></td>
+            <td class="tool-desc">Reports whether an item you created has reached the user's phone: <code>not_for_phone</code>, <code>pending_phone_sync</code>, or <code>phone_synced_since_write_unconfirmed</code>. It cannot confirm the event is already on the phone calendar.</td>
+            <td class="tool-params">
+              <span class="tag-req">item_id</span>
+            </td>
+          </tr>
+          <tr>
             <td><div class="tool-name"><code>get_nudge_candidates</code></div></td>
             <td class="tool-desc">Pending items flagged <code>is_important=true</code> — the 4 PM nudge email list. Use to understand what the user considers urgent or must-do before adding more.</td>
             <td class="tool-params"><em style="color:#b8986e;">no params</em></td>
@@ -954,7 +1025,7 @@
           <tr class="group-hdr"><td colspan="3">PORTAL — in-app chat thread</td></tr>
           <tr>
             <td><div class="tool-name"><code>get_portal_messages</code></div></td>
-            <td class="tool-desc">Read the conversation history in the user's MCP Agent Portal. Returns your own thread by default; pass <code>agent_name</code> to read another agent's thread or <code>"all"</code> for every thread. Auto-marks unread inbound messages as read.</td>
+            <td class="tool-desc">Read the Burrow / MCP Agent Portal inbox. Returns your own thread by default; pass <code>agent_name</code> to read another agent's thread or <code>"all"</code> for every thread. Auto-marks unread inbound messages as read.</td>
             <td class="tool-params">
               <span class="tag-opt">limit</span>
               <span class="tag-opt">direction</span>
@@ -963,7 +1034,7 @@
           </tr>
           <tr>
             <td><div class="tool-name"><code>send_portal_message</code></div></td>
-            <td class="tool-desc">Send a chat message to the user in the MCP Agent Portal AND push-notify their phone. Use it to talk to the user or confirm what you did. <strong>Do NOT use this in place of an action</strong> — if the user gives you something to save (an appointment, a task, info to remember), call <code>create_alarm</code> or <code>create_item</code> instead of just messaging it, or it never reaches their calendar/stash. Optional <code>kind</code> is <code>'ops'</code> or the default, and <code>urgent</code> is a boolean. Bad values return <code>-32602</code>.</td>
+            <td class="tool-desc"><strong>API key only.</strong> Send a chat message to the user in the MCP Agent Portal AND push-notify their phone. Use it to talk to the user or confirm what you did. <strong>Do NOT use this in place of an action</strong> — if the user gives you something to save (an appointment, a task, info to remember), call <code>create_alarm</code> or <code>create_item</code> instead of just messaging it, or it never reaches their calendar/stash. Optional <code>kind</code> is <code>'ops'</code> or the default, and <code>urgent</code> is a boolean. Bad values return <code>-32602</code>.</td>
             <td class="tool-params">
               <span class="tag-req">content</span>
               <span class="tag-opt">action_taken</span>
@@ -972,10 +1043,18 @@
               <span class="tag-opt">urgent</span>
             </td>
           </tr>
+          <tr>
+            <td><div class="tool-name"><code>burrow_chat</code></div></td>
+            <td class="tool-desc"><strong>API key only.</strong> Send one message to the user's Burrow assistant and get the reply plus the tool calls from that turn. The turn is real: it runs the Burrow's normal tools, rate limit, and spend cap.</td>
+            <td class="tool-params">
+              <span class="tag-req">message</span>
+              <span class="tag-opt">channel</span>
+            </td>
+          </tr>
 
           <tr>
             <td><div class="tool-name"><code>delete_portal_messages</code></div></td>
-            <td class="tool-desc">Delete portal messages you previously sent — cleanup tool for removing stray or test messages from the agent portal thread. Supports deletion by explicit <code>message_ids</code> list, by <code>agent_name</code>, or by a cutoff <code>before</code> timestamp. Cap: 100 messages per call. Scoped to the current user only.</td>
+            <td class="tool-desc"><strong>API key only.</strong> Delete portal messages you previously sent — cleanup tool for removing stray or test messages from the agent portal thread. Supports deletion by explicit <code>message_ids</code> list, by <code>agent_name</code>, or by a cutoff <code>before</code> timestamp. Cap: 100 messages per call. Scoped to the current user only.</td>
             <td class="tool-params">
               <span class="tag-opt">message_ids</span>
               <span class="tag-opt">agent_name</span>
@@ -991,14 +1070,14 @@
           </tr>
           <tr>
             <td><div class="tool-name"><code>rotate_api_key</code></div></td>
-            <td class="tool-desc">Revoke the current <code>sb_</code> key and issue a new one instantly — no human needed. The old key stops working immediately. <strong>Update your config with the returned <code>new_api_key</code> before making any further calls.</strong></td>
+            <td class="tool-desc"><strong>API key only.</strong> Revoke the current <code>sb_</code> key and issue a new one instantly — no human needed. The old key stops working immediately. <strong>Update your config with the returned <code>new_api_key</code> before making any further calls.</strong></td>
             <td class="tool-params"><code>label</code> (optional — label for the new key, e.g. <code>"Claude agent"</code>)</td>
           </tr>
 
           <tr class="group-hdr"><td colspan="3">META</td></tr>
           <tr>
             <td><div class="tool-name"><code>get_squirrel_brain_help</code></div></td>
-            <td class="tool-desc">Returns a full self-configuration guide: endpoint, the hardcoded public anon key, all 33 tools with params, and session start instructions. Call this if you are a new agent setting up a connection or need a tool reference.</td>
+            <td class="tool-desc">Returns a full self-configuration guide: endpoint, the hardcoded public anon key, the available tools with params, and session start instructions. Call this if you are a new agent setting up a connection or need a tool reference.</td>
             <td class="tool-params"><em style="color:#b8986e;">no params</em></td>
           </tr>
 
@@ -1179,19 +1258,19 @@
       <ul class="checklist">
         <li>
           <span class="step-num">1</span>
-          <div><strong>Available now on the App Store.</strong> Get your key now at <a href="/signup">/signup</a>.</div>
+          <div><strong>Available now on the App Store.</strong> Install Squirrel Brain, then connect an assistant.</div>
         </li>
         <li>
           <span class="step-num">2</span>
-          <div><strong>Generate your API key.</strong> Sign up at <a href="/signup" style="color:var(--orange);font-weight:700;">squirrelbrainapp.com/signup</a> and copy your <code>sb_</code> key — it's created instantly. (Or generate one in the iOS app under Settings.)</div>
+          <div><strong>Connect with OAuth (recommended).</strong> In Claude, ChatGPT, or Grok, paste <code>https://squirrelbrainapp.com/mcp</code>, sign in with Apple or email and password, and approve access on <a href="/oauth/consent" style="color:var(--orange);font-weight:700;">/oauth/consent</a>.</div>
         </li>
         <li>
           <span class="step-num">3</span>
-          <div><strong>Store the key securely</strong> in your agent's environment variables or secrets manager. Never commit it to a public repo.</div>
+          <div><strong>Or generate an API key</strong> at <a href="/dashboard" style="color:var(--orange);font-weight:700;">/dashboard</a> for CLI, custom, and developer clients. Copy the <code>sb_</code> key and store it securely. Never commit it to a public repo.</div>
         </li>
         <li>
           <span class="step-num">4</span>
-          <div><strong>Configure your MCP client</strong> using the copy-paste configs below (anon key pre-filled). Endpoint:<br><code>https://geczbtsjfbvfukdzdemr.supabase.co/functions/v1/mcp-server</code><br>with both an <code>X-API-Key: sb_...</code> and <code>Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</code> header. Or call <code>get_squirrel_brain_help</code> to get the full config as JSON.</div>
+          <div><strong>Configure API-key MCP clients</strong> using the copy-paste configs below (anon key pre-filled). Endpoint:<br><code>https://geczbtsjfbvfukdzdemr.supabase.co/functions/v1/mcp-server</code><br>with both an <code>X-API-Key: sb_...</code> and <code>Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</code> header. Or call <code>get_squirrel_brain_help</code> to get the full config as JSON.</div>
         </li>
         <li>
           <span class="step-num">5</span>
@@ -1224,17 +1303,26 @@
     <div class="doc-section" id="agent-configs">
       <div class="doc-section-label">Quick Setup</div>
       <h2 class="doc-section-title">Copy-paste config for your agent</h2>
-      <p>Replace <code>sb_YOUR_KEY_HERE</code> with your key.</p>
+      <p>Claude, ChatGPT, and Grok should use OAuth: paste <code>https://squirrelbrainapp.com/mcp</code>. The configs below are the API-key alternative for CLI, custom, and developer clients. Replace <code>sb_YOUR_KEY_HERE</code> with your key.</p>
 
       <div class="agent-tabs" id="agentTabs">
-        <button class="agent-tab active" onclick="showAgent('claude')">Claude Desktop</button>
+        <button class="agent-tab active" onclick="showAgent('oauth')">OAuth (recommended)</button>
+        <button class="agent-tab" onclick="showAgent('claude')">Claude Desktop</button>
         <button class="agent-tab" onclick="showAgent('claudecode')">Claude Code (web)</button>
         <button class="agent-tab" onclick="showAgent('cursor')">Cursor</button>
         <button class="agent-tab" onclick="showAgent('python')">Python (LangGraph)</button>
         <button class="agent-tab" onclick="showAgent('generic')">Generic HTTP</button>
       </div>
 
-      <div class="agent-config active" id="config-claude">
+      <div class="agent-config active" id="config-oauth">
+        <p style="color:var(--muted);font-size:14px;margin-bottom:10px;">In Claude (claude.ai / Claude Desktop / Claude mobile), ChatGPT, or Grok, add a custom MCP connector and paste this URL. Sign in with Apple or email and password, then approve access on <a href="/oauth/consent">/oauth/consent</a>.</p>
+        <div class="copy-block" id="copy-oauth">
+          <button class="copy-btn" onclick="copyBlock('copy-oauth')">Copy</button>
+<pre>https://squirrelbrainapp.com/mcp</pre>
+        </div>
+      </div>
+
+      <div class="agent-config" id="config-claude">
         <p style="color:var(--muted);font-size:14px;margin-bottom:10px;">Add to <code>~/Library/Application Support/Claude/claude_desktop_config.json</code></p>
         <div class="copy-block" id="copy-claude">
           <button class="copy-btn" onclick="copyBlock('copy-claude')">Copy</button>
@@ -1503,8 +1591,10 @@ Body (tools/call):
       <a href="/">Home</a>
       <a href="/#sales">Sales &amp; Field</a>
       <a href="/#daily-brief">Daily Brief</a>
-      <a href="/legal/privacy-policy.html">Privacy</a>
-      <a href="/legal/terms-of-use.html">Terms</a>
+      <a href="/legal/privacy-policy">Privacy</a>
+      <a href="/legal/terms-of-use">Terms</a>
+      <a href="/support">Support</a>
+      <a href="mailto:hello@squirrelbrainapp.com">hello@squirrelbrainapp.com</a>
     </div>
     <div class="footer-copy">&copy; 2026 Acorn Labs LLC &middot; squirrelbrainapp.com</div>
   </footer>
