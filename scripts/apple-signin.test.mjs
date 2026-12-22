@@ -7,6 +7,8 @@ import {
   CONSENT_LINK_EXPIRED,
   CONSENT_LINK_INVALID,
   appleOAuthRedirectTo,
+  buildSwitchAccountUrl,
+  clearLocalAuthSessions,
   consentFailureDisablesApprove,
   consentFailureMessage,
   isExpiredConsentLookup,
@@ -227,6 +229,94 @@ test("consent comments describe the live GET details lookup", () => {
   const route = readFileSync(new URL("../app/api/oauth/consent/route.ts", import.meta.url), "utf8");
   assert.equal(lib.includes("answers 405"), false);
   assert.equal(route.includes("returns 405"), false);
+});
+
+test("switch account clears only the three local auth keys and does not call logout", async () => {
+  const requests = [];
+  const store = new Map();
+  const memoryStorage = {
+    getItem(key) { return store.has(key) ? store.get(key) : null; },
+    setItem(key, value) { store.set(key, String(value)); },
+    removeItem(key) { store.delete(key); },
+    clear() { store.clear(); },
+    key(index) { return [...store.keys()][index] ?? null; },
+    get length() { return store.size; },
+  };
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const raw = typeof input === "string" ? input : input.url;
+    const method = ((init && init.method) || (typeof input !== "string" && input.method) || "GET").toUpperCase();
+    requests.push(method + " " + raw);
+    throw new Error("clearLocalAuthSessions must not make network requests");
+  };
+  const tokenKey = "sb-geczbtsjfbvfukdzdemr-auth-token";
+  memoryStorage.setItem("sb_dash_session", JSON.stringify({
+    access_token: "access-token-value",
+    refresh_token: "refresh-keep",
+    email: "a@example.com",
+  }));
+  memoryStorage.setItem(tokenKey, JSON.stringify({ access_token: "access-token-value" }));
+  memoryStorage.setItem(tokenKey + "-code-verifier", "verifier-value");
+  memoryStorage.setItem("unrelated-key", "keep-me");
+  try {
+    clearLocalAuthSessions(memoryStorage);
+    assert.equal(memoryStorage.getItem("sb_dash_session"), null);
+    assert.equal(memoryStorage.getItem(tokenKey), null);
+    assert.equal(memoryStorage.getItem(tokenKey + "-code-verifier"), null);
+    assert.equal(memoryStorage.getItem("unrelated-key"), "keep-me");
+    assert.deepEqual(requests, []);
+    assert.deepEqual(requests.filter((line) => line.includes("/logout")), []);
+    const lib = readFileSync(new URL("../lib/oauth-consent.mjs", import.meta.url), "utf8");
+    const helper = lib.slice(lib.indexOf("export function clearLocalAuthSessions"));
+    const helperBody = helper.slice(0, helper.indexOf("\nexport "));
+    assert.equal(helperBody.includes("signOut"), false);
+    assert.equal(helperBody.includes("fetch("), false);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("switch account URL preserves request_id including orq_ ids", () => {
+  const next = "/oauth/consent?request_id=orq_abcdefgh";
+  assert.equal(
+    buildSwitchAccountUrl(next),
+    "/dashboard?next=" + encodeURIComponent(next),
+  );
+  const parsed = new URL(buildSwitchAccountUrl(next), origin);
+  assert.equal(parsed.pathname, "/dashboard");
+  assert.equal(parsed.searchParams.get("next"), next);
+  assert.equal(new URL(parsed.searchParams.get("next"), origin).searchParams.get("request_id"), "orq_abcdefgh");
+});
+
+test("switch account URL strips oauth_refreshed from next", () => {
+  const url = buildSwitchAccountUrl("/oauth/consent?request_id=orq_abcdefgh&oauth_refreshed=1");
+  const next = new URL(url, origin).searchParams.get("next");
+  assert.equal(next, "/oauth/consent?request_id=orq_abcdefgh");
+  assert.equal(next.includes("oauth_refreshed"), false);
+});
+
+test("unsafe switch account paths fall back to /dashboard", () => {
+  for (const bad of [
+    "https://evil.example/oauth/consent?request_id=orq_abcdefgh",
+    "//evil.example/oauth/consent",
+    "/dashboard?next=/oauth/consent",
+    "/oauth/consent/../dashboard",
+    "javascript:alert(1)",
+    "",
+  ]) {
+    assert.equal(buildSwitchAccountUrl(bad), "/dashboard", bad);
+  }
+});
+
+test("consent screen switch account never mentions signOut", () => {
+  const screen = readFileSync(new URL("../app/oauth/consent/consent-screen.tsx", import.meta.url), "utf8");
+  assert.equal(screen.includes("signOut"), false);
+  assert.match(screen, /Wrong account\? Switch account/);
+  assert.match(screen, /clearLocalAuthSessions/);
+  assert.match(screen, /buildSwitchAccountUrl/);
+  assert.match(screen, /window\.location\.replace/);
+  assert.match(screen, /pageshow/);
+  assert.match(screen, /event\.persisted/);
 });
 
 test("pull requests to v2-rebuild run npm test on Node 22", () => {

@@ -5,6 +5,8 @@ import {
   DASHBOARD_SESSION_KEY,
   CONSENT_LINK_EXPIRED,
   CONSENT_LINK_INVALID,
+  buildSwitchAccountUrl,
+  clearLocalAuthSessions,
   consentDetailsFromJson,
   consentFailureDisablesApprove,
   consentFailureMessage,
@@ -83,6 +85,14 @@ export default function ConsentScreen() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload();
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const requestId = params.get("request_id");
     if (requestId === null || requestId === "") {
@@ -153,6 +163,12 @@ export default function ConsentScreen() {
       cancelled = true;
     };
   }, []);
+
+  function switchAccount() {
+    clearLocalAuthSessions(localStorage);
+    setPhase({ kind: "redirecting" });
+    window.location.replace(buildSwitchAccountUrl(window.location.pathname + window.location.search));
+  }
 
   async function decide(approve: boolean) {
     if (phase.kind !== "ready") return;
@@ -228,7 +244,7 @@ export default function ConsentScreen() {
             SQUIRREL <span className="text-accent">BRAIN</span>
           </span>
         </a>
-        <ConsentBody phase={phase} error={error} onDecide={decide} />
+        <ConsentBody phase={phase} error={error} onDecide={decide} onSwitchAccount={switchAccount} />
       </div>
     </main>
   );
@@ -238,10 +254,12 @@ function ConsentBody({
   phase,
   error,
   onDecide,
+  onSwitchAccount,
 }: {
   phase: Phase;
   error: string | null;
   onDecide: (approve: boolean) => void;
+  onSwitchAccount: () => void;
 }) {
   switch (phase.kind) {
     case "boot":
@@ -286,6 +304,7 @@ function ConsentBody({
           busy={phase.kind === "submitting"}
           error={error}
           onDecide={onDecide}
+          onSwitchAccount={onSwitchAccount}
         />
       );
     default: {
@@ -304,6 +323,7 @@ function ConsentCard({
   busy,
   error,
   onDecide,
+  onSwitchAccount,
 }: {
   clientName: string | null;
   redirectHost: string | null;
@@ -313,13 +333,23 @@ function ConsentCard({
   busy: boolean;
   error: string | null;
   onDecide: (approve: boolean) => void;
+  onSwitchAccount: () => void;
 }) {
   return (
     <>
       <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-accent">Connection request</p>
       <p className="mt-3 text-sm text-muted">Sends you back to</p>
       <h1 className="mt-1 break-all font-mono text-3xl font-extrabold tracking-tight">{redirectHost ?? "Unknown site"}</h1>
-      {email ? <p className="mt-3 text-sm text-muted">Signed in as {email}</p> : null}
+      <p className="mt-3 text-sm text-muted">
+        {email ? <>Signed in as {email}{" "}</> : null}
+        <button
+          type="button"
+          className="font-semibold text-accent underline underline-offset-4"
+          onClick={onSwitchAccount}
+        >
+          Wrong account? Switch account
+        </button>
+      </p>
       <div className="mt-8 rounded-3xl border border-border bg-card p-6">
         <p className="text-sm text-muted">
           Self-declared name: {clientName || "Not available"}. The app chooses this name. The site in the heading is where this approval returns.
