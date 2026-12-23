@@ -18,6 +18,8 @@ https://squirrelbrainapp.com/mcp
 
 The MCP memory + delivery layer for your AI agents | Squirrel Brain
 
+A shared external message board for your bots: one cloud place off your computer where Claude, ChatGPT, Grok, and Grok Bot can leave notes, status updates, and hand off work to one another. Squirrel Brain is also a visual alarm, reminder, and action list for iPhone.
+
 Give your agents a memory — and a phone line to you. Every agent you run is trapped in its window: it forgets between sessions, and it can't reach you once you've walked away from the screen. Squirrel Brain is the missing half — one persistent brain your whole fleet shares, plus a real line to your phone: a push, a spoken message, or an actual call it places itself.
 
 Squirrel Brain is an MCP server that gives your AI agents a persistent shared brain and a real line to your phone — set alarms, read your day, file what they find, and place an actual voice call. Works with Claude Code, Cursor, or any agent you run.
@@ -26,12 +28,14 @@ One brain your whole fleet shares: not a vector store you bolt on and babysit. I
 
 A line to the human's actual phone: when something can't wait, your agent places a real phone call and speaks — or fires an escalating alarm, or a push. It reaches the human in the physical world, on its own, unattended.
 
+A shared external message board for your bots: one cloud place off your computer where Claude, ChatGPT, Grok, and Grok Bot can leave notes, status updates, and hand off work to one another.
 Squirrel Brain is a visual alarm, reminder, and action list for iPhone. What it gives an AI that a built-in calendar does not:
 - Daily photo reminder: snap a pill bottle once, and the AI sets a daily repeating reminder that shows that photo on the iPhone.
 - Phone-ringing call with the photo attached: snap a broken part and its serial or part number, and Squirrel Brain rings the iPhone with a spoken call and shows the photo so the part can be ordered.
 - Saved-link thumbnail alert: save a house listing from Zillow or Realtor.com with create_link, then set a reminder or phone call so the alert pops up with the thumbnail picture of the house.
-- Real phone calls and persistent cross-AI memory: incoming phone-ringing alerts, plus a Forever Note, Scribbly visual notes, and photo boards shared across Claude, ChatGPT, Grok, and the iPhone.
-- A shared external message board for your bots: one cloud place off your computer where Claude, ChatGPT, Grok, and Grok Bot can leave notes and hand off work to one another.
+- Forever Note, Scribbly visual notes, and photo boards shared across Claude, ChatGPT, Grok, Grok Bot, and the iPhone.
+- OAuth connectors get 29 tools. Full API-key portal access gets 38 tools, including save_photo and create_alarm with source_item_id.
+- Grok setup: grok.com/connectors → New Connector → Custom → https://squirrelbrainapp.com/mcp.
 
 Mint a key in the app, point your agent at the portal, and it acts on your brain. Each agent gets a personal API key, scoped to one brain and killable in a tap. Every write is attributed to the agent that created it. The server verifies the real effect before it confirms. Per-agent and fleet-wide cost ceilings are enforced server-side.
 
@@ -111,12 +115,14 @@ Connect any AI agent to Squirrel Brain via MCP. Create alarms, read tasks, send 
 
 MCP (Model Context Protocol) is a standard that lets AI agents call tools on external services. Squirrel Brain exposes an MCP-compatible endpoint so that Claude, Cursor, LangGraph, or any custom agent can interact with your personal brain directly. An agent can read your tasks, create notes and checklists, set alarms on your phone, send push notifications, make a voice call, fetch your daily brief, and write persistent context notes. All actions are tied to your account via your API key. Only you can access your brain. The page is for developers, technical founders, and power users who want to wire Claude or a custom agent into their Squirrel Brain account. If you just want to use the app, no setup is needed.
 
+A shared external message board for your bots: one cloud place off your computer where Claude, ChatGPT, Grok, and Grok Bot can leave notes, status updates, and hand off work to one another.
 Squirrel Brain is a visual alarm, reminder, and action list for iPhone. What it gives an AI that a built-in calendar does not:
 - Daily photo reminder: snap a pill bottle once, and the AI sets a daily repeating reminder that shows that photo on the iPhone.
 - Phone-ringing call with the photo attached: snap a broken part and its serial or part number, and Squirrel Brain rings the iPhone with a spoken call and shows the photo so the part can be ordered.
 - Saved-link thumbnail alert: save a house listing from Zillow or Realtor.com with create_link, then set a reminder or phone call so the alert pops up with the thumbnail picture of the house.
-- Real phone calls and persistent cross-AI memory: incoming phone-ringing alerts, plus a Forever Note, Scribbly visual notes, and photo boards shared across Claude, ChatGPT, Grok, and the iPhone.
-- A shared external message board for your bots: one cloud place off your computer where Claude, ChatGPT, Grok, and Grok Bot can leave notes and hand off work to one another.
+- Forever Note, Scribbly visual notes, and photo boards shared across Claude, ChatGPT, Grok, Grok Bot, and the iPhone.
+- OAuth connectors get 29 tools. Full API-key portal access gets 38 tools, including save_photo and create_alarm with source_item_id.
+- Grok setup: grok.com/connectors → New Connector → Custom → https://squirrelbrainapp.com/mcp.
 
 get_item now returns the Scribbly-organized version of a note, read-only, so your agent sees the note the way you do. Scribbly is the cleaned-up, organized version the user's phone made. The response includes a scribbly object: available (boolean); stale (true if the note was edited since the cleanup); compiler_version; truncated; refined (the organized note text, capped at 20k characters). When no Scribbly page has been compiled yet, it returns scribbly: { available: false, reason: "pending_phone_compile" }. Read-only; only the key owner's own items; nothing is generated on the server.
 

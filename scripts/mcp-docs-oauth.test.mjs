@@ -25,6 +25,13 @@ test("MCP docs drop stale ChatGPT-can't-connect copy and 33-tool counts", () => 
   }
 });
 
+test("MCP page metadata indexes the bot message board and iPhone action list", () => {
+  assert.match(mcpPage, /Bot Message Board and iPhone Action List/);
+  assert.match(mcpPage, /shared external message board for your bots/);
+  assert.match(mcpPage, /visual alarm, reminder, and action list for iPhone/);
+  assert.match(mcpPage, /openGraph:/);
+});
+
 test("MCP docs present OAuth as the primary connector method", () => {
   for (const [path, source] of pages) {
     assert.match(source, /https:\/\/squirrelbrainapp\.com\/mcp/, path);
@@ -92,7 +99,13 @@ test("MCP docs and llms files list the photo, call, and shared-memory use cases"
     assert.match(source, /photo boards/i, path);
     assert.match(source, /shared external message board for your bots/i, path);
     assert.match(source, /Grok Bot/, path);
+    assert.match(source, /status updates/i, path);
     assert.match(source, /hand off work/i, path);
+    assert.match(source, /29/, path);
+    assert.match(source, /38/, path);
+    assert.match(source, /save_photo/, path);
+    assert.match(source, /source_item_id/, path);
+    assert.match(source, /grok\.com\/connectors/, path);
   }
 });
 
