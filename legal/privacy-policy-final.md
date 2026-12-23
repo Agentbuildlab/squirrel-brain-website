@@ -1,7 +1,7 @@
 # Privacy Policy — Squirrel Brain
 
 Effective Date: October 4, 2026
-Last Updated: December 22, 2026
+Last Updated: December 23, 2026
 Version: 3.5
 
 ---
@@ -39,7 +39,7 @@ This Privacy Policy applies to:
 
 Age restriction. Squirrel Brain is available to users age 13 and older. It is not directed at, marketed to, or intended for use by children under 13. Users aged 13–17 use the service with parent or guardian permission where required by law. We do not knowingly collect personal information from children under 13, and we will delete it promptly upon notice. If you believe a child under 13 has provided us personal information, contact us immediately at hello@squirrelbrainapp.com and we will delete it. See our Terms of Use Section 2.1 for the full eligibility requirement.
 
-Users aged 13 to 17 use Squirrel Brain with parent or guardian permission where required by law. We do not operate the Services for children under 13. If we learn that a child under 13 has provided personal information, we will delete it promptly upon notice.
+Minor & Parent/Guardian Protections (Ages 13–17). We do not knowingly sell, share for cross-context behavioral advertising, use for targeted advertising, or build marketing or behavioral profiles from the personal information of users under 18, consistent with Sections 6, 10.9, and 13. Optional sensitive features — voice and meeting recordings (Sections 3.1 and 3.1a), precise GPS location (Section 3.4), and connecting outside AI assistants via API keys or OAuth (Section 3.1e) — are opt-in and controlled on the user's device and account, including iOS device permissions and Screen Time controls. Outside AI assistants process data under their own terms and age requirements. A parent or legal guardian of a user aged 13–17 may contact hello@squirrelbrainapp.com, subject to reasonable identity and relationship verification, to review or request deletion of the minor's personal information, request account closure, or revoke permissions or withdraw consent where applicable. Users under 18, including California residents under 18, may delete any saved content directly in the app or email hello@squirrelbrainapp.com to request removal. Squirrel Brain notes and photos are private to the user's account and are not posted publicly. If you are aged 13–17 and located in the EEA, the United Kingdom, or another jurisdiction with a higher digital age of consent (up to 16), parent or guardian consent is required where applicable under local law.
 
 ---
 
