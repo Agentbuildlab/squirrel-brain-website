@@ -95,6 +95,29 @@ const SCENARIOS = [
   },
 ];
 
+const USE_CASES = [
+  {
+    title: "Daily photo reminder",
+    body: "Snap a pill bottle once. Your AI saves the photo and sets a daily repeating reminder that shows that same picture on your iPhone.",
+  },
+  {
+    title: "Call with the photo attached",
+    body: "Snap a broken part and its serial or part number. Squirrel Brain rings your iPhone with a spoken call and shows the photo, so you can order the part.",
+  },
+  {
+    title: "Saved-link thumbnail alert",
+    body: "Save a house listing from Zillow or Realtor.com with create_link, then set a reminder or phone call. The alert pops up with the thumbnail picture of the house.",
+  },
+  {
+    title: "Calls and shared memory",
+    body: "Incoming phone-ringing alerts reach you on the iPhone. A Forever Note, Scribbly visual notes, and photo boards stay shared across Claude, ChatGPT, Grok, and the phone.",
+  },
+  {
+    title: "A shared external message board for your bots",
+    body: "One cloud place off your computer where Claude, ChatGPT, Grok, and Grok Bot can leave notes and hand off work to one another.",
+  },
+];
+
 const TRUST = [
   { title: "OAuth you approve", body: "Claude, ChatGPT, and Grok connect with OAuth 2.1 + PKCE. You sign in, review the request on /oauth/consent, and can deny it. No API key is pasted into the chat app." },
   { title: "Safer connector tools", body: "OAuth connectors get 29 tools for reminders, calendar, alarms, notes, photos, the daily brief, and the Burrow inbox. High-risk admin and bulk-delete tools stay off that grant." },
@@ -327,6 +350,36 @@ export default function McpPage() {
                     <p className="leading-relaxed text-ink">
                       <strong className="text-accent">{s.who}</strong> {s.story}
                     </p>
+                  </div>
+                </FadeIn>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="py-20 lg:py-28" aria-labelledby="mcp-usecases-heading">
+          <div className="max-w-5xl mx-auto px-6 lg:px-12">
+            <FadeIn>
+              <div className="text-center max-w-2xl mx-auto mb-14">
+                <p className="text-xs font-bold tracking-widest uppercase text-accent mb-3">Visual alarm, reminder, and action list</p>
+                <h2
+                  id="mcp-usecases-heading"
+                  className="font-display font-extrabold text-ink text-balance"
+                  style={{ fontSize: "clamp(2rem, 4vw, 3rem)", lineHeight: 1.1 }}
+                >
+                  A visual alarm, reminder, and action list for iPhone.
+                </h2>
+                <p className="text-muted leading-relaxed mt-4">
+                  Squirrel Brain is a visual alarm, reminder, and action list for iPhone. Photos, link thumbnails, ringing calls, and shared notes stay on the phone with the alert.
+                </p>
+              </div>
+            </FadeIn>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {USE_CASES.map((c, i) => (
+                <FadeIn key={c.title} delay={i * 0.06}>
+                  <div className="rounded-3xl border border-border bg-white p-6 h-full">
+                    <h3 className="font-display text-lg font-bold text-ink mb-2">{c.title}</h3>
+                    <p className="text-sm text-muted leading-relaxed">{c.body}</p>
                   </div>
                 </FadeIn>
               ))}

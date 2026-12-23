@@ -73,6 +73,29 @@ test("MCP docs keep API-key setup as the developer alternative", () => {
   assert.match(mcpDocs, /href="\/dashboard"/);
 });
 
+test("MCP docs and llms files list the photo, call, and shared-memory use cases", () => {
+  const llms = read("public/llms.txt");
+  const llmsFull = read("public/llms-full.txt");
+  for (const [path, source] of [
+    ...pages,
+    ["public/llms.txt", llms],
+    ["public/llms-full.txt", llmsFull],
+  ]) {
+    assert.match(source, /visual alarm, reminder, and action list/i, path);
+    assert.match(source, /pill bottle/i, path);
+    assert.match(source, /serial or part number/i, path);
+    assert.match(source, /Zillow or Realtor\.com/, path);
+    assert.match(source, /create_link/, path);
+    assert.match(source, /thumbnail picture of the house/i, path);
+    assert.match(source, /Forever Note/, path);
+    assert.match(source, /Scribbly/, path);
+    assert.match(source, /photo boards/i, path);
+    assert.match(source, /shared external message board for your bots/i, path);
+    assert.match(source, /Grok Bot/, path);
+    assert.match(source, /hand off work/i, path);
+  }
+});
+
 test("MCP docs link the live privacy, terms, and support URLs", () => {
   for (const [path, source] of pages) {
     assert.match(source, /\/legal\/privacy-policy/, path);
