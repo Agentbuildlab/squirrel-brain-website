@@ -1,7 +1,7 @@
 # Privacy Policy — Squirrel Brain
 
 Effective Date: October 4, 2026
-Last Updated: December 17, 2026
+Last Updated: December 22, 2026
 Version: 3.5
 
 ---
@@ -37,9 +37,9 @@ This Privacy Policy applies to:
 - All users of the Squirrel Brain iOS application, which is free to download on the Apple App Store, with optional Plus at $14.99 per month and a 1-week free trial for new subscribers
 - Visitors to squirrelbrainapp.com
 
-Age restriction. Squirrel Brain is available only to users age 18 and older; it is not directed at, marketed to, or intended for use by children or teens under 18. We do not knowingly collect personal information from anyone under 18, and we do not offer a parental-consent pathway for younger users. If you believe a person under 18 has provided us personal information, contact us immediately at hello@squirrelbrainapp.com and we will delete it. See our Terms of Use Section 2.1 for the full eligibility requirement.
+Age restriction. Squirrel Brain is available to users age 13 and older. It is not directed at, marketed to, or intended for use by children under 13. Users aged 13–17 use the service with parent or guardian permission where required by law. We do not knowingly collect personal information from children under 13, and we will delete it promptly upon notice. If you believe a child under 13 has provided us personal information, contact us immediately at hello@squirrelbrainapp.com and we will delete it. See our Terms of Use Section 2.1 for the full eligibility requirement.
 
-We do not permit users under 18 at all (see the age restriction above), so we do not operate a parental-consent pathway for 13-to-17-year-olds. Because the Services are not designed, marketed, or made available to anyone under 18, the heightened obligations that apply to services directed at minors — including California's Age-Appropriate Design Code Act (AB 2273) and similar laws in Maryland, Connecticut, and Texas — do not apply to Squirrel Brain. If we ever decide to permit younger users, we will add the required consent mechanisms and disclosures before doing so, and will update this policy first.
+Users aged 13 to 17 use Squirrel Brain with parent or guardian permission where required by law. We do not operate the Services for children under 13. If we learn that a child under 13 has provided personal information, we will delete it promptly upon notice.
 
 ---
 
@@ -71,9 +71,11 @@ If you turn on "Call me" for a reminder, or ask Pip to call you, Pip can call yo
 
 With your permission, the app adds one "Squirrel" contact so its picture shows when it calls you. To find that contact, the app searches the contacts on your phone, on your phone only. We do not upload your contacts, and the app does not change any other contact.
 
-### 3.1e API Keys and Outside AI Apps
+### 3.1e API Keys, OAuth, and Outside AI Apps
 
 If you create an API key and connect an outside AI app, that app can read and change your Squirrel Brain items as you allow. It handles them under its own terms. You can revoke the key at any time, and deleting your account revokes all keys.
+
+If you connect an OAuth 2.0 AI assistant — such as Claude, ChatGPT, Grok, or another MCP client — to https://squirrelbrainapp.com/mcp, you sign in and approve the consent screen. After you approve, the connected assistant receives scoped access (`sb.read` / `sb.write`) to your Squirrel Brain items, reminders, and notes, only as requested. That assistant handles the information under its own terms. You can revoke access or disconnect the assistant at any time.
 
 ### 3.2 Photos and Images (PixNote)
 

@@ -1,7 +1,7 @@
 # Terms of Use
 
 Squirrel Brain
-Last Updated: December 17, 2026
+Last Updated: December 22, 2026
 Effective Date: October 4, 2026
 
 ---
@@ -49,7 +49,7 @@ Your electronic acceptance constitutes your signature and agreement to these Ter
 
 ### 2.1 Age Requirement
 
-The App is available only to individuals at least 18 years of age. We do not offer a parental- or guardian-consent pathway for younger users, in any jurisdiction — if you are under 18, you may not use the Services, regardless of local age-of-majority or parental-consent rules that might otherwise permit a younger user to contract with parental consent. The App is not directed to children or teens under 18, and we do not knowingly collect personal information from anyone under 18. If we ever decide to permit younger users, we will amend these Terms, add the required consent mechanisms, and update our Privacy Policy before doing so.
+The App is available to individuals at least 13 years of age. It is not directed to children under 13. Users aged 13–17 may use the Services with parent or guardian permission where required by law. We do not knowingly collect personal information from children under 13, and we will delete it promptly upon notice. If you believe a child under 13 has provided personal information to us, contact us immediately at hello@squirrelbrainapp.com.
 
 ### 2.2 Jurisdiction
 
@@ -57,7 +57,7 @@ You represent that your use of the Services is lawful in the jurisdiction where 
 
 ### 2.3 Legal Capacity
 
-You represent that you: (a) are of legal age to form a binding contract in your jurisdiction; (b) have the legal authority to enter into these Terms; and (c) have not been previously suspended or banned from the Services.
+You represent that you: (a) are at least 13 years of age and, if you are under 18, have parent or guardian permission where required by law; (b) have the legal authority to enter into these Terms, or a parent or guardian has agreed to these Terms on your behalf where required by law; and (c) have not been previously suspended or banned from the Services.
 
 ### 2.4 Business Users
 
@@ -509,9 +509,9 @@ Squirrel Brain's voice recording feature and PixNote/photo feature process audio
 
 ## 17. CHILDREN'S PRIVACY
 
-The Services are available only to users 18 and older (Section 2.1) and are not directed to children or teens under 18. We comply with the Children's Online Privacy Protection Act (COPPA), 15 U.S.C. § 6501 et seq., and do not knowingly collect personal information from anyone under 13; because our minimum age is 18, this also means we do not knowingly collect personal information from any minor. If we discover that we have collected personal information from someone under 18, we will delete that information promptly. If you believe a minor has provided personal information to us, please contact us at hello@squirrelbrainapp.com.
+The Services are available to users 13 and older (Section 2.1) and are not directed to children under 13. We comply with the Children's Online Privacy Protection Act (COPPA), 15 U.S.C. § 6501 et seq., and do not knowingly collect personal information from anyone under 13. Users aged 13–17 may use the Services with parent or guardian permission where required by law. If we discover that we have collected personal information from a child under 13, we will delete that information promptly. If you believe a child under 13 has provided personal information to us, please contact us at hello@squirrelbrainapp.com.
 
-We do not offer a parental- or guardian-consent pathway that would permit a user under 18 to access the Services in any jurisdiction, including the EEA and UK.
+Users aged 13–17 use the Services with parent or guardian permission where required by law, including in the EEA and UK where applicable.
 
 ---
 
