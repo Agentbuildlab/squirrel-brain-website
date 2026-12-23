@@ -34,7 +34,9 @@ create_scribbly_note: Save a text note into Squirrel Brain as a Scribbly note. P
 
 find_items: Find items by filters.
 
-The live MCP tool set is 33 tools.
+save_photo: Save a JPEG or PNG photo privately into Squirrel Brain (up to 5 MB, base64, up to 65,536 characters per call). Returns item_id. To put that photo on a reminder, call create_alarm with source_item_id set to that item_id.
+
+OAuth connectors get 29 tools. Full API-key portal access gets 38 tools.
 
 send_portal_message accepts optional kind ('ops' or the default) and urgent (boolean). Bad values return -32602.
 
@@ -108,7 +110,9 @@ create_scribbly_note: Save a text note into Squirrel Brain as a Scribbly note. P
 
 find_items: Find items by filters.
 
-The live MCP tool set is 33 tools.
+save_photo: Save a JPEG or PNG photo privately into Squirrel Brain (up to 5 MB, base64, up to 65,536 characters per call). Returns item_id. To put that photo on a reminder, call create_alarm with source_item_id set to that item_id.
+
+OAuth connectors get 29 tools. Full API-key portal access gets 38 tools.
 
 send_portal_message accepts optional kind ('ops' or the default) and urgent (boolean). Bad values return -32602.
 

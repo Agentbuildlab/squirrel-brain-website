@@ -1,5 +1,5 @@
 // Locks the public MCP docs refresh: OAuth is the recommended connector path,
-// ChatGPT-can't-connect copy is gone, and tool counts are 28 / 37.
+// ChatGPT-can't-connect copy is gone, and tool counts are 29 / 38.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -39,14 +39,31 @@ test("MCP docs present OAuth as the primary connector method", () => {
   }
 });
 
-test("MCP docs state 28 OAuth tools and 37 API-key tools", () => {
+test("MCP docs state 29 OAuth tools and 38 API-key tools", () => {
   assert.match(mcpPage, /OAUTH_TOOL_COUNT/);
   assert.match(mcpPage, /API_KEY_TOOL_COUNT/);
-  assert.match(mcpDocs, /28 tools/);
-  assert.match(mcpDocs, /37 tools/);
+  assert.match(mcpPage, /save_photo/);
+  assert.match(mcpPage, /source_item_id/);
+  assert.match(mcpDocs, /29 tools/);
+  assert.match(mcpDocs, /38 tools/);
+  assert.match(mcpDocs, /save_photo/);
+  assert.match(mcpDocs, /source_item_id/);
+  assert.doesNotMatch(mcpPage, /28 tools/);
+  assert.doesNotMatch(mcpDocs, /28 tools/);
+  assert.doesNotMatch(mcpDocs, /37 tools/);
   const docsTools = [...mcpDocs.matchAll(/<div class="tool-name"><code>([^<]+)<\/code><\/div>/g)].map((m) => m[1]);
-  assert.equal(docsTools.length, 37);
-  assert.equal(new Set(docsTools).size, 37);
+  assert.equal(docsTools.length, 38);
+  assert.equal(new Set(docsTools).size, 38);
+  assert.equal(docsTools.includes("save_photo"), true);
+});
+
+test("MCP docs list Grok custom-connector setup steps", () => {
+  for (const [path, source] of pages) {
+    assert.match(source, /grok\.com\/connectors/, path);
+    assert.match(source, /New Connector/, path);
+    assert.match(source, /Custom/, path);
+    assert.match(source, /Sign in with Apple/, path);
+  }
 });
 
 test("MCP docs keep API-key setup as the developer alternative", () => {

@@ -484,7 +484,7 @@
         </div>
         <div class="atq-row">
           <span class="atq-name">create_alarm</span>
-          <div><div class="atq-desc">Put a timed event on the user's calendar + schedule an iPhone alarm. Confirmation push sent immediately. Set call_alert=true (with tts_text) to ALSO ring them with a real phone call at that time — it rings right through Silent mode, Focus, and a locked screen.</div><div class="atq-note">Required: trigger_at (ISO 8601), label. Optional: sound, notes, recurrence, call_alert, tts_text.</div></div>
+          <div><div class="atq-desc">Put a timed event on the user's calendar + schedule an iPhone alarm. Confirmation push sent immediately. Set call_alert=true (with tts_text) to ALSO ring them with a real phone call at that time — it rings right through Silent mode, Focus, and a locked screen. Pass <code>source_item_id</code> to put a saved photo on the reminder.</div><div class="atq-note">Required: trigger_at (ISO 8601), label. Optional: sound, notes, recurrence, call_alert, tts_text, source_item_id.</div></div>
         </div>
         <div class="atq-row">
           <span class="atq-name">create_item</span>
@@ -493,6 +493,10 @@
         <div class="atq-row">
           <span class="atq-name">create_scribbly_note</span>
           <div><div class="atq-desc">Save a text note into Squirrel Brain as a Scribbly note. Preview it first with dry_run; retries with the same idempotency_key never make duplicates.</div><div class="atq-note">Required: title (1–200 chars), body (1–20,000 chars). Optional: why_saved (up to 500), agent_name (up to 80), dry_run (default false), idempotency_key (8–128). Unknown fields are rejected.</div></div>
+        </div>
+        <div class="atq-row">
+          <span class="atq-name">save_photo</span>
+          <div><div class="atq-desc">Save a JPEG or PNG photo privately into the user's Squirrel Brain (up to 5 MB). Send the image as base64 in <code>content</code>, up to 65,536 characters per call. Returns <code>item_id</code> for the saved photo note. To put that photo on a reminder, call <code>create_alarm</code> with <code>source_item_id</code> set to that <code>item_id</code>.</div><div class="atq-note">Required: capture_id (UUID), content (base64), mime_type (image/jpeg or image/png). Optional: title, notes, part, total_parts, dry_run.</div></div>
         </div>
         <div class="atq-row">
           <span class="atq-name">list_items</span>
@@ -541,7 +545,7 @@
       </div>
 
       <p style="font-size:12px;color:#7a6040;margin-top:14px;line-height:1.6;">
-        OAuth connectors get <strong>28 tools</strong>. Full API-key portal access gets <strong>37 tools</strong>. API keys start with <code style="background:#d8ecd8;color:#16a34a;font-size:11px;">sb_</code> and are generated at <a href="/dashboard" style="color:#16a34a;font-weight:700;">/dashboard</a>. Revocable anytime.
+        OAuth connectors get <strong>29 tools</strong>. Full API-key portal access gets <strong>38 tools</strong>. API keys start with <code style="background:#d8ecd8;color:#16a34a;font-size:11px;">sb_</code> and are generated at <a href="/dashboard" style="color:#16a34a;font-weight:700;">/dashboard</a>. Revocable anytime.
       </p>
     </div>
 
@@ -553,7 +557,7 @@
         <li><a href="#oauth">OAuth connector setup</a></li>
         <li><a href="#auth">API key (CLI / custom clients)</a></li>
         <li><a href="#session-start">Session start sequence</a></li>
-        <li><a href="#tools">All 37 tools — full reference</a></li>
+        <li><a href="#tools">All 38 tools — full reference</a></li>
         <li><a href="#examples">curl examples</a></li>
         <li><a href="#checklist">Getting started checklist</a></li>
         <li><a href="#agent-configs">Copy-paste agent configs</a></li>
@@ -579,7 +583,7 @@
         <span class="pill orange">Fetch your daily brief</span>
         <span class="pill orange">Write persistent context notes</span>
       </div>
-      <p>OAuth connectors get 28 tools: read and write reminders, calendar, alarms, daily brief, notes, and the Burrow inbox. High-risk admin and bulk-delete tools stay excluded from OAuth. Full API-key portal access exposes 37 tools.</p>
+      <p>OAuth connectors get 29 tools: read and write reminders, calendar, alarms, daily brief, notes, and the Burrow inbox. High-risk admin and bulk-delete tools stay excluded from OAuth. Full API-key portal access exposes 38 tools.</p>
 
       <div class="info-box blue">
         <strong>Who is this for?</strong> People connecting Claude, ChatGPT, or Grok, plus developers wiring a custom agent. If you just want to use the app, no setup needed — Pip already works out of the box.
@@ -609,8 +613,29 @@
           <div><strong>Approve access</strong> on <a href="/oauth/consent" style="color:var(--orange);font-weight:700;">/oauth/consent</a>. The grant uses OAuth 2.1, PKCE, and Dynamic Client Registration.</div>
         </li>
       </ul>
+      <div class="info-box" style="margin-top:16px;">
+        <strong>Grok custom connector</strong>
+        <ol class="checklist" style="margin-top:12px;">
+          <li>
+            <span class="step-num">1</span>
+            <div>Go to <a href="https://grok.com/connectors" style="color:var(--orange);font-weight:700;">grok.com/connectors</a>.</div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div>Choose <strong>New Connector</strong>, then <strong>Custom</strong>.</div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div>Paste <code>https://squirrelbrainapp.com/mcp</code>.</div>
+          </li>
+          <li>
+            <span class="step-num">4</span>
+            <div>Complete Sign in with Apple on the Squirrel Brain consent screen.</div>
+          </li>
+        </ol>
+      </div>
       <div class="info-box green">
-        <strong>What OAuth can do:</strong> 28 tools for reminders, calendar, alarms, daily brief, notes, and reading the Burrow inbox. High-risk admin tools, bulk deletes, API-key rotation, phone calls, and push alerts stay excluded from OAuth.
+        <strong>What OAuth can do:</strong> 29 tools for reminders, calendar, alarms, daily brief, notes, and reading the Burrow inbox. High-risk admin tools, bulk deletes, API-key rotation, phone calls, and push alerts stay excluded from OAuth.
       </div>
     </div>
 
@@ -635,7 +660,7 @@
         <strong>✅ Store the key persistently — don't re-derive it each session.</strong><br><br>
         Save the <code>sb_</code> key once in a real config file or environment variable. Agents that re-figure-out the connection from scratch every session (and hold the key only in short-term memory) tend to fall back to a stale key and start failing with <strong>"Invalid API key."</strong> Set it once, persist it, and it keeps working.<br><br>
         <strong>If you ever see "Invalid API key":</strong> the key was regenerated. Ask the human to open the app → <strong>Settings → API Key</strong>, copy the current <code>sb_</code> key, and update your config. Keys don't expire or get deleted on their own — once you have the current one, it stays valid.<br><br>
-        <strong>Connect as a real MCP server — don't hand-roll HTTP.</strong> Register Squirrel Brain in your agent's MCP config (the copy-paste snippets below) so the key lives in the request <em>headers</em> and is applied automatically on every call. Writing one-off HTTP request code with the key pasted inline is exactly how it goes stale. <strong>Then verify:</strong> your MCP client should connect and list <strong>37 tools</strong> with a full API key, or <strong>28 tools</strong> with an OAuth connector (e.g. an <code>initialize</code> + <code>tools/list</code> handshake, or your client's "test/list servers" command). If you see 0 tools, the key is wrong or your sandbox's network allowlist is blocking <code>*.supabase.co</code>.<br><br>
+        <strong>Connect as a real MCP server — don't hand-roll HTTP.</strong> Register Squirrel Brain in your agent's MCP config (the copy-paste snippets below) so the key lives in the request <em>headers</em> and is applied automatically on every call. Writing one-off HTTP request code with the key pasted inline is exactly how it goes stale. <strong>Then verify:</strong> your MCP client should connect and list <strong>38 tools</strong> with a full API key, or <strong>29 tools</strong> with an OAuth connector (e.g. an <code>initialize</code> + <code>tools/list</code> handshake, or your client's "test/list servers" command). If you see 0 tools, the key is wrong or your sandbox's network allowlist is blocking <code>*.supabase.co</code>.<br><br>
         <strong>Once it's configured, just CALL the tools — don't go hunting for the key.</strong> A common failure mode: an agent forgets it already has the connection and starts trying to <em>fetch</em> the key (writing a Keychain/secret-lookup script, an <code>SB_API_KEY</code> env shim, a <code>get_*_key</code> helper) before every call. You never need to — the configured MCP connection injects the key for you. If you have the <code>squirrel_brain</code> tools, call <code>cell_alert</code> / <code>create_alarm</code> / <code>create_item</code> directly. No scripts, no key retrieval.
       </div>
 
@@ -705,8 +730,8 @@
     <!-- ──────────────────────────────────────────────────────── -->
     <div class="doc-section" id="tools">
       <div class="doc-section-label">Tools Reference</div>
-      <h2 class="doc-section-title">All 37 available tools</h2>
-      <p>Call <code>tools/list</code> at any time to get live JSON schemas. OAuth connectors receive 28 of these tools. Full API-key portal access receives all 37. The table below matches the current schema exactly. Tools marked <strong>API key only</strong> are excluded from OAuth.</p>
+      <h2 class="doc-section-title">All 38 available tools</h2>
+      <p>Call <code>tools/list</code> at any time to get live JSON schemas. OAuth connectors receive 29 of these tools. Full API-key portal access receives all 38. The table below matches the current schema exactly. Tools marked <strong>API key only</strong> are excluded from OAuth.</p>
 
       <table class="tools-table">
         <thead>
@@ -838,8 +863,22 @@
             </td>
           </tr>
           <tr>
+            <td><div class="tool-name"><code>save_photo</code></div></td>
+            <td class="tool-desc"><strong>Save a JPEG or PNG photo privately into the user's Squirrel Brain.</strong> The photo may be up to 5 MB. Put the image's base64 text in <code>content</code> (plain base64, no <code>data:</code> prefix). One call carries at most 64 KB / 65,536 base64 characters; for a bigger photo, split the base64 into parts and send each part with the same <code>capture_id</code>, <code>mime_type</code>, and <code>total_parts</code>. The call that brings the last missing part saves the note into private storage and returns <code>item_id</code>. Unfinished uploads expire after 1 hour. Sending the same <code>capture_id</code> again returns the same note. To put the photo on a reminder, pass that <code>item_id</code> as <code>source_item_id</code> to <code>create_alarm</code>.</td>
+            <td class="tool-params">
+              <span class="tag-req">capture_id</span>
+              <span class="tag-req">content</span>
+              <span class="tag-req">mime_type</span>
+              <span class="tag-opt">title</span>
+              <span class="tag-opt">notes</span>
+              <span class="tag-opt">part</span>
+              <span class="tag-opt">total_parts</span>
+              <span class="tag-opt">dry_run</span>
+            </td>
+          </tr>
+          <tr>
             <td><div class="tool-name"><code>create_alarm</code></div></td>
-            <td class="tool-desc"><strong>This is the calendar tool.</strong> Puts a tappable event on the user's calendar <em>and</em> schedules an iPhone alarm, tagged <em>"Made by &lt;your agent_name&gt;"</em>. Use it for <strong>any appointment, event, deadline, or reminder with a time</strong> — when the user says "put it on my calendar" or "remind me," this is the tool. <strong>Start <code>label</code> with a relevant emoji</strong> (e.g. <code>"🦷 Dentist"</code>). Set <code>call_alert: true</code> to ALSO ring the user with a <strong>real phone call</strong> at <code>trigger_at</code> — and pass <code>tts_text</code> with the exact words the squirrel speaks when it rings (your own message, in its own voice). The call rings right through <strong>Silent mode, Focus, and a locked screen</strong>. For a <strong>repeating</strong> alarm, pass <code>recurrence</code> ONCE (never loop create_alarm). Pass <code>recipient</code> with your own agent name to schedule it for yourself instead of the user.</td>
+            <td class="tool-desc"><strong>This is the calendar tool.</strong> Puts a tappable event on the user's calendar <em>and</em> schedules an iPhone alarm, tagged <em>"Made by &lt;your agent_name&gt;"</em>. Use it for <strong>any appointment, event, deadline, or reminder with a time</strong> — when the user says "put it on my calendar" or "remind me," this is the tool. <strong>Start <code>label</code> with a relevant emoji</strong> (e.g. <code>"🦷 Dentist"</code>). Set <code>call_alert: true</code> to ALSO ring the user with a <strong>real phone call</strong> at <code>trigger_at</code> — and pass <code>tts_text</code> with the exact words the squirrel speaks when it rings (your own message, in its own voice). The call rings right through <strong>Silent mode, Focus, and a locked screen</strong>. For a <strong>repeating</strong> alarm, pass <code>recurrence</code> ONCE (never loop create_alarm). Pass <code>recipient</code> with your own agent name to schedule it for yourself instead of the user. Pass <code>source_item_id</code> with a saved photo note's <code>item_id</code> to put that photo on the reminder.</td>
             <td class="tool-params">
               <span class="tag-req">trigger_at</span>
               <span class="tag-req">label</span>
@@ -852,6 +891,7 @@
               <span class="tag-opt">tts_text</span>
               <span class="tag-opt">agent_name</span>
               <span class="tag-opt">recipient</span>
+              <span class="tag-opt">source_item_id</span>
             </td>
           </tr>
           <tr>
@@ -1089,7 +1129,8 @@
         1. <strong>Act, don't just message.</strong> Something with a time → <code>create_alarm</code> (calendar). Info/notes/lists → <code>create_item</code> (Memory Stash). <code>send_portal_message</code> is only for chatting/confirming — a message alone never lands on the calendar or in the stash.<br>
         2. <strong>Always start a <code>title</code> / <code>label</code> with one relevant emoji</strong> (📝 if nothing fits). The app emoji-tags every note the user captures; match it.<br>
         3. <strong>Pass <code>agent_name</code></strong> on <code>create_item</code> / <code>create_alarm</code> so the user sees who made it.<br>
-        4. <strong>PixNotes:</strong> attach a public <code>image_url</code> to <code>create_item</code> to save a photo-note — the picture shows as the card thumbnail.<br><br>
+        4. <strong>PixNotes:</strong> attach a public <code>image_url</code> to <code>create_item</code> to save a photo-note — the picture shows as the card thumbnail.<br>
+        5. <strong>Photo on a reminder:</strong> (1) call <code>save_photo</code> and keep the returned <code>item_id</code>; (2) call <code>create_alarm</code> with <code>source_item_id</code> set to that <code>item_id</code>, plus the reminder <code>label</code>, time, and optional <code>recurrence</code>. Example prompt: “Save this photo, then remind me tomorrow at 9am and show the picture.”<br><br>
         <strong>Maker attribution:</strong> every item records <em>who</em> created it — a <code>maker_kind</code> (<code>user</code> | <code>local_agent</code> | <code>external_agent</code>) and a <code>maker_name</code> shown on the card. External MCP agents are identified by their <code>X-Agent-Name</code> request header; if you don't send one, you're auto-assigned a stable <code>Agent-xxxx</code> id — so no agent write is ever anonymous. Set <code>X-Agent-Name</code> to your agent's name so the user sees it. Use <code>list_items</code> / <code>search_items</code> with <code>maker_name</code> to show everything one agent created, and <code>delete_items_by_maker</code> to bulk-remove it.<br><br>
         <strong><code>create_item</code> type values:</strong> <code>"note"</code> for a single item, <code>"running"</code> for a checklist (use bullet format in content: <code>"• item1\n• item2"</code>).<br><br>
         <strong><code>type_label</code> options:</strong> <code>task</code>, <code>question</code>, <code>fyi</code>, <code>alert</code>, <code>confirmation</code>, <code>note</code>, <code>code</code>, <code>context</code>.<br><br>
@@ -1171,6 +1212,40 @@
         "trigger_at": "2026-06-05T18:30:00Z",
         "call_alert": true,
         "tts_text": "Hey, your dentist appointment is in 30 minutes — time to head out. You've got this!"
+      }
+    }
+  }'</span></div>
+
+      <div class="code-label">Save a photo, then put it on a reminder</div>
+      <p style="font-size:13px;color:#7a6040;margin:0 0 10px;line-height:1.6;">Two calls. First save the JPEG or PNG with <code>save_photo</code>. Then create the reminder with <code>create_alarm</code> and set <code>source_item_id</code> to the <code>item_id</code> from the first reply. Replace <code>&lt;base64 jpeg or png&gt;</code> with the photo bytes and <code>&lt;item_id from save_photo&gt;</code> with the returned id.</p>
+      <div class="code-block"><span class="ck">curl</span> -X POST \
+  https://geczbtsjfbvfukdzdemr.supabase.co/functions/v1/mcp-server \
+  -H <span class="cs">"Content-Type: application/json"</span> \
+  -H <span class="cs">"X-API-Key: sb_your_api_key_here"</span> \
+  -d <span class="cs">'{
+    "jsonrpc": "2.0", "id": 7, "method": "tools/call",
+    "params": {
+      "name": "save_photo",
+      "arguments": {
+        "capture_id": "3f1c2a90-6b44-4d1e-9c2a-7e8f0b1d4a21",
+        "mime_type": "image/jpeg",
+        "content": "&lt;base64 jpeg or png&gt;",
+        "title": "📷 Parking spot"
+      }
+    }
+  }'</span></div>
+      <div class="code-block" style="margin-top:10px;"><span class="ck">curl</span> -X POST \
+  https://geczbtsjfbvfukdzdemr.supabase.co/functions/v1/mcp-server \
+  -H <span class="cs">"Content-Type: application/json"</span> \
+  -H <span class="cs">"X-API-Key: sb_your_api_key_here"</span> \
+  -d <span class="cs">'{
+    "jsonrpc": "2.0", "id": 8, "method": "tools/call",
+    "params": {
+      "name": "create_alarm",
+      "arguments": {
+        "label": "📷 Move the car",
+        "trigger_at": "2026-06-05T14:00:00Z",
+        "source_item_id": "&lt;item_id from save_photo&gt;"
       }
     }
   }'</span></div>
@@ -1262,7 +1337,7 @@
         </li>
         <li>
           <span class="step-num">2</span>
-          <div><strong>Connect with OAuth (recommended).</strong> In Claude, ChatGPT, or Grok, paste <code>https://squirrelbrainapp.com/mcp</code>, sign in with Apple or email and password, and approve access on <a href="/oauth/consent" style="color:var(--orange);font-weight:700;">/oauth/consent</a>.</div>
+          <div><strong>Connect with OAuth (recommended).</strong> In Claude or ChatGPT, paste <code>https://squirrelbrainapp.com/mcp</code>, sign in with Apple or email and password, and approve access on <a href="/oauth/consent" style="color:var(--orange);font-weight:700;">/oauth/consent</a>. In Grok, go to <a href="https://grok.com/connectors" style="color:var(--orange);font-weight:700;">grok.com/connectors</a>, choose <strong>New Connector</strong>, then <strong>Custom</strong>, paste <code>https://squirrelbrainapp.com/mcp</code>, and complete Sign in with Apple on the Squirrel Brain consent screen.</div>
         </li>
         <li>
           <span class="step-num">3</span>
@@ -1315,7 +1390,7 @@
       </div>
 
       <div class="agent-config active" id="config-oauth">
-        <p style="color:var(--muted);font-size:14px;margin-bottom:10px;">In Claude (claude.ai / Claude Desktop / Claude mobile), ChatGPT, or Grok, add a custom MCP connector and paste this URL. Sign in with Apple or email and password, then approve access on <a href="/oauth/consent">/oauth/consent</a>.</p>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:10px;">In Claude (claude.ai / Claude Desktop / Claude mobile) or ChatGPT, add a custom MCP connector and paste this URL. Sign in with Apple or email and password, then approve access on <a href="/oauth/consent">/oauth/consent</a>. In Grok, go to <a href="https://grok.com/connectors">grok.com/connectors</a>, choose New Connector, then Custom, paste this URL, and complete Sign in with Apple on the Squirrel Brain consent screen.</p>
         <div class="copy-block" id="copy-oauth">
           <button class="copy-btn" onclick="copyBlock('copy-oauth')">Copy</button>
 <pre>https://squirrelbrainapp.com/mcp</pre>

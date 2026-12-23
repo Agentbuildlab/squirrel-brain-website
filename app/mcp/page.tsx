@@ -19,10 +19,10 @@ export const metadata: Metadata = {
 
 const OAUTH_CONNECTOR_URL = "https://squirrelbrainapp.com/mcp";
 
-// OAuth connectors see 28 tools. High-risk admin, bulk-delete, phone-call,
-// and push tools stay on full API-key portal access (37 tools total).
+// OAuth connectors see 29 tools. High-risk admin, bulk-delete, phone-call,
+// and push tools stay on full API-key portal access (38 tools total).
 const OAUTH_TOOL_GROUPS: { label: string; tools: string[] }[] = [
-  { label: "Capture & save", tools: ["create_item", "create_scribbly_note", "save_capture", "create_alarm", "create_link", "add_to_forever_note"] },
+  { label: "Capture & save", tools: ["create_item", "create_scribbly_note", "save_capture", "save_photo", "create_alarm", "create_link", "add_to_forever_note"] },
   {
     label: "Recall the shared brain",
     tools: [
@@ -97,7 +97,7 @@ const SCENARIOS = [
 
 const TRUST = [
   { title: "OAuth you approve", body: "Claude, ChatGPT, and Grok connect with OAuth 2.1 + PKCE. You sign in, review the request on /oauth/consent, and can deny it. No API key is pasted into the chat app." },
-  { title: "Safer connector tools", body: "OAuth connectors get 28 tools for reminders, calendar, alarms, notes, the daily brief, and the Burrow inbox. High-risk admin and bulk-delete tools stay off that grant." },
+  { title: "Safer connector tools", body: "OAuth connectors get 29 tools for reminders, calendar, alarms, notes, photos, the daily brief, and the Burrow inbox. High-risk admin and bulk-delete tools stay off that grant." },
   { title: "Every write is attributed", body: "Nothing anonymous ever lands in your brain — each item is stamped with the exact agent that created it, and you can wipe one agent's writes in one call." },
   { title: "Spend is capped", body: "Per-agent and fleet-wide cost ceilings are enforced server-side, so a runaway loop can't run up your bill or your phone." },
 ];
@@ -127,7 +127,7 @@ const MCP_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "How do I connect Claude, ChatGPT, or Grok?",
-    a: "Paste https://squirrelbrainapp.com/mcp into Claude (claude.ai, Claude Desktop, or Claude mobile), ChatGPT, or Grok. Sign in with Apple or email and password, then approve access on /oauth/consent. That OAuth 2.1 + PKCE flow is the recommended 1-click connection. CLI, custom, and developer clients can use an API key from /dashboard instead.",
+    a: "Paste https://squirrelbrainapp.com/mcp into Claude (claude.ai, Claude Desktop, or Claude mobile) or ChatGPT. In Grok, go to grok.com/connectors, choose New Connector, then Custom, paste https://squirrelbrainapp.com/mcp, and complete Sign in with Apple on the Squirrel Brain consent screen. Claude and ChatGPT can also sign in with email and password, then approve access on /oauth/consent. That OAuth 2.1 + PKCE flow is the recommended 1-click connection. CLI, custom, and developer clients can use an API key from /dashboard instead.",
   },
   {
     q: "Can my agent schedule its own callbacks?",
@@ -410,6 +410,12 @@ export default function McpPage() {
                 find_items: Find items by filters.
               </p>
               <p className="text-sm mt-3" style={{ color: "rgba(255,245,232,0.72)" }}>
+                save_photo: Save a JPEG or PNG photo privately into Squirrel Brain (up to 5 MB). The image is sent as base64, up to 65,536 characters per call. The tool returns an item_id for the saved photo note.
+              </p>
+              <p className="text-sm mt-3" style={{ color: "rgba(255,245,232,0.72)" }}>
+                Photo reminders: call save_photo first, then call create_alarm with source_item_id set to that item_id, plus the reminder title, time, and optional repeat schedule. The reminder keeps the photo.
+              </p>
+              <p className="text-sm mt-3" style={{ color: "rgba(255,245,232,0.72)" }}>
                 send_portal_message accepts optional kind (&apos;ops&apos; or the default) and urgent (boolean). Bad values return -32602. This tool is available with a full API key.
               </p>
             </FadeIn>
@@ -473,6 +479,18 @@ export default function McpPage() {
                 </FadeIn>
               ))}
             </div>
+            <FadeIn delay={0.16}>
+              <div className="max-w-2xl mx-auto mt-12 rounded-3xl border border-border bg-white p-7 text-left">
+                <p className="text-xs font-bold tracking-widest uppercase text-accent mb-3">Grok</p>
+                <h3 className="font-display text-lg font-bold text-ink mb-4">Connect Grok with a custom connector</h3>
+                <ol className="list-decimal pl-5 space-y-2 text-sm text-muted leading-relaxed">
+                  <li>Go to <a href="https://grok.com/connectors" className="text-accent font-semibold hover:underline">grok.com/connectors</a>.</li>
+                  <li>Choose <strong className="text-ink">New Connector</strong>, then <strong className="text-ink">Custom</strong>.</li>
+                  <li>Paste <span className="font-mono text-ink">https://squirrelbrainapp.com/mcp</span>.</li>
+                  <li>Complete Sign in with Apple on the Squirrel Brain consent screen.</li>
+                </ol>
+              </div>
+            </FadeIn>
           </div>
         </section>
 
