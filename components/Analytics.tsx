@@ -17,6 +17,7 @@ import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { POSTHOG_KEY, POSTHOG_HOST } from "@/lib/config";
 import { isOAuthConsentPath } from "@/lib/oauth-consent.mjs";
+import { isUploadPath } from "@/lib/upload-page.mjs";
 
 let inited = false;
 
@@ -26,15 +27,16 @@ export default function Analytics() {
 
   // The OAuth consent page loads no analytics. posthog-js is imported only
   // after we know this navigation is a marketing page, so a direct visit to
-  // /oauth/consent never requests the library.
+  // /oauth/consent never requests the library. /upload is the same: its link
+  // carries a one-use token.
   useEffect(() => {
-    if (isOAuthConsentPath(pathname)) return;
+    if (isOAuthConsentPath(pathname) || isUploadPath(pathname)) return;
     let cancelled = false;
     let url = window.location.origin + pathname;
     const qs = searchParams?.toString();
     if (qs) url += `?${qs}`;
     import("posthog-js").then(({ default: posthog }) => {
-      if (cancelled || isOAuthConsentPath(window.location.pathname)) return;
+      if (cancelled || isOAuthConsentPath(window.location.pathname) || isUploadPath(window.location.pathname)) return;
       if (!inited) {
         posthog.init(POSTHOG_KEY, {
           api_host: POSTHOG_HOST,

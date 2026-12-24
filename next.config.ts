@@ -4,6 +4,7 @@ import {
   legacyAfterFilesRewrites,
   legacyRedirects,
 } from "./lib/mcp-oauth.mjs";
+import { uploadPageHeaders } from "./lib/upload-page.mjs";
 
 const nextConfig: NextConfig = {
   // Preserve legacy static pages that live in /public.
@@ -20,6 +21,10 @@ const nextConfig: NextConfig = {
       {
         source: "/oauth/consent",
         headers: consentSecurityHeaders(),
+      },
+      {
+        source: "/upload",
+        headers: uploadPageHeaders(),
       },
     ];
   },
