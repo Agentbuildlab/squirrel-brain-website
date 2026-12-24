@@ -29,7 +29,8 @@ const END_SCREENS: Record<EndStatus, { icon: string; title: string; text: string
   invalid: {
     icon: "🔗",
     title: "This link doesn't work",
-    text: "Go back to your assistant and ask for a new photo link.",
+    // Also shown after a reload, when the link itself may still be good.
+    text: "Go back to your assistant and tap the photo link again. If that doesn't help, ask for a new one.",
   },
   failed: {
     icon: "⚠️",
@@ -81,18 +82,26 @@ async function callServer(token: string, photo?: { body: Blob; type: string }): 
 export default function UploadScreen() {
   const [phase, setPhase] = useState<Phase>({ kind: "checking" });
   const token = useRef<string | null>(null);
+  // Each check or send is one run. A reply from an older run is ignored.
+  const run = useRef(0);
+  const inFlight = useRef(false);
   const lastFile = useRef<File | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
   const check = useCallback(async () => {
     const current = token.current;
     if (!current) {
+      run.current++;
+      inFlight.current = false;
       setPhase({ kind: "end", status: "invalid" });
       return;
     }
+    const thisRun = ++run.current;
+    inFlight.current = true;
     setPhase({ kind: "checking" });
     const step = nextStep("GET", await callServer(current));
-    if (token.current !== current) return;
+    if (run.current !== thisRun) return;
+    inFlight.current = false;
     if (step.end) setPhase({ kind: "end", status: step.end as EndStatus });
     else if (step.recheck) setPhase({ kind: "recheck" });
     else setPhase({ kind: "pick", notice: null });
@@ -109,7 +118,10 @@ export default function UploadScreen() {
       const hash = window.location.hash;
       if (!hash) return;
       window.history.replaceState(null, "", "/upload");
-      token.current = tokenFromHash(hash);
+      const next = tokenFromHash(hash);
+      // The same link tapped again must not interrupt a photo being sent.
+      if (inFlight.current && next === token.current) return;
+      token.current = next;
       lastFile.current = null;
       void check();
     }
@@ -120,17 +132,21 @@ export default function UploadScreen() {
   async function send(file: File) {
     const current = token.current;
     if (!current) return;
+    const thisRun = ++run.current;
+    inFlight.current = true;
     lastFile.current = file;
     setPhase({ kind: "busy", text: "Getting your photo ready…" });
     const photo = await preparePhoto(file);
-    if (token.current !== current) return;
+    if (run.current !== thisRun) return;
     if ("problem" in photo) {
+      inFlight.current = false;
       setPhase({ kind: "pick", notice: photo.problem });
       return;
     }
     setPhase({ kind: "busy", text: "Sending your photo… Keep this page open." });
     const step = nextStep("POST", await callServer(current, photo));
-    if (token.current !== current) return;
+    if (run.current !== thisRun) return;
+    inFlight.current = false;
     if (step.end) setPhase({ kind: "end", status: step.end as EndStatus });
     else setPhase({ kind: "pick", notice: step.pick as Notice });
   }
