@@ -1,7 +1,7 @@
 # Privacy Policy — Squirrel Brain
 
 Effective Date: October 4, 2026
-Last Updated: December 22, 2026
+Last Updated: January 1, 2027
 Version: 3.5
 
 ---
@@ -370,6 +370,8 @@ We retain personal information only as long as necessary for the purposes descri
 | Crash logs | 90 days from generation | N/A |
 | Sign-in log (user ID, device ID, event type, app build) | 30 days from the event | Entries older than 30 days are removed automatically, whether or not the account is still active |
 | AI provider processing logs | Subject to OpenAI/Anthropic/Google/xAI API terms — see Section 5 | Per each provider's API terms |
+
+We keep the titles of deleted items for about 30 days and then erase them, or remove them sooner when you delete your account.
 
 We maintain an internal Records of Processing Activities documenting the business justification for the retention periods above, consistent with GDPR Article 5(1)(e) and Article 30.
 
